@@ -244,22 +244,56 @@
         </div>
 
         <!-- Area Aksi Verifikasi -->
-        <div id="verifyActionArea" class="space-y-3 pt-3 border-t border-slate-100">
-          <div>
-            <label for="catatanInput" class="block text-xs font-semibold text-slate-600 mb-1">
-              Catatan Verifikasi (Opsional)
-            </label>
-            <input id="catatanInput" type="text" placeholder="Contoh: Dokumen lengkap sesuai KK/KTP"
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div id="verifyActionArea" class="space-y-4 pt-3 border-t border-slate-100">
+          <!-- Pilihan Jenis Pengambil -->
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-slate-600 uppercase tracking-wide">
+              1. Pilih Jenis Pengambil Bantuan
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Jenis Pengambil">
+              <button type="button" data-pickup="siswa" onclick="selectPickupType('siswa')"
+                class="pickup-btn text-left p-2.5 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition">
+                <div class="text-xs font-bold text-slate-900">A. Siswa Langsung</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Diambil oleh peserta didik</div>
+              </button>
+              <button type="button" data-pickup="ortu_slb" onclick="selectPickupType('ortu_slb')"
+                class="pickup-btn text-left p-2.5 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition">
+                <div class="text-xs font-bold text-slate-900">B. Orang Tua</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Khusus jenjang SLB</div>
+              </button>
+              <button type="button" data-pickup="guru" onclick="selectPickupType('guru')"
+                class="pickup-btn text-left p-2.5 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition">
+                <div class="text-xs font-bold text-slate-900">C. Guru Pendamping</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Dengan Surat Kuasa</div>
+              </button>
+            </div>
+            <div id="slbWarning" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2">
+              Perhatian: Opsi <strong>B. Orang Tua</strong> dikhususkan untuk jenjang <strong>SLB</strong> (jenjang siswa ini: <span id="slbWarningJenjang" class="font-bold">-</span>). Pastikan sesuai ketentuan panitia.
+            </div>
           </div>
 
-          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer select-none">
-            <input id="confirmCheck" type="checkbox"
-              class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-            <span class="text-xs text-slate-700 leading-relaxed">
-              Saya telah mencocokkan dokumen fisik peserta (KK/KTP/NISN/Surat Keterangan) dengan data di atas dan menyatakan peserta <strong>berhak menerima bansos</strong>.
-            </span>
-          </label>
+          <!-- Checklist Kelengkapan Dokumen -->
+          <div id="docChecklistBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">
+                2. Checklist Kelengkapan Dokumen (<span id="docCheckCount">0/0</span>)
+              </div>
+              <button type="button" id="btnCheckAllDocs" onclick="toggleAllDocs()"
+                class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 hover:underline">
+                Centang Semua
+              </button>
+            </div>
+            <div id="docChecklistItems" class="space-y-2"></div>
+          </div>
+
+          <!-- Catatan Tambahan -->
+          <div>
+            <label for="catatanInput" class="block text-xs font-semibold text-slate-600 mb-1">
+              Catatan Verifikasi Tambahan (Opsional)
+            </label>
+            <input id="catatanInput" type="text" placeholder="Contoh: Nama pengambil / keterangan tambahan..."
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
 
           <button id="btnSubmit" type="button" onclick="handleSubmit()" disabled
             class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-base">
@@ -287,6 +321,119 @@
 
     let currentPeserta = null;
     let isPinEnabled = false;
+    let selectedPickupType = 'siswa';
+
+    const PICKUP_RULES = {
+      siswa: {
+        label: 'Siswa Langsung',
+        docs: [
+          'Undangan dari peserta didik',
+          'Fotokopi Kartu Pelajar / Surat Keterangan Peserta Didik Aktif (1 rangkap)',
+          'Fotokopi KTP / KK Peserta Didik (1 rangkap)',
+          'Menunjukkan: KTP / KK Asli / Kartu Pelajar / Surat Keterangan Peserta Didik Aktif Asli'
+        ]
+      },
+      ortu_slb: {
+        label: 'Orang Tua (Khusus SLB)',
+        docs: [
+          'Undangan dari peserta didik',
+          'Fotokopi Kartu Pelajar / Surat Keterangan Peserta Didik Aktif (1 rangkap)',
+          'Fotokopi KTP / KK Peserta Didik (1 rangkap)',
+          'Fotokopi KTP Pengambil (1 rangkap)',
+          'Menunjukkan: KTP Pengambil dan KK Asli yang menunjukkan masih dalam 1 KK'
+        ]
+      },
+      guru: {
+        label: 'Guru Pendamping',
+        docs: [
+          'Undangan dari peserta didik',
+          'Fotokopi Kartu Pelajar / Surat Keterangan Peserta Didik Aktif (1 rangkap)',
+          'Fotokopi KTP / KK Peserta Didik (1 rangkap)',
+          'Fotokopi KTP Pengambil (1 rangkap)',
+          'Surat Kuasa Pengambilan Biaya Bantuan Siswa Prasejahtera',
+          'Menunjukkan: KTP Pengambil'
+        ]
+      }
+    };
+
+    function selectPickupType(type) {
+      if (!PICKUP_RULES[type]) return;
+      selectedPickupType = type;
+
+      document.querySelectorAll('.pickup-btn').forEach((btn) => {
+        const active = btn.dataset.pickup === type;
+        btn.classList.toggle('border-indigo-600', active);
+        btn.classList.toggle('bg-indigo-50', active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      // Peringatan otomatis jika memilih Orang Tua (Khusus SLB) untuk non-SLB
+      const slbWarn = document.getElementById('slbWarning');
+      const jenjang = currentPeserta ? String(currentPeserta.bentukPendidikan || '').trim() : '';
+      const isSlb = jenjang.toUpperCase().includes('SLB');
+      if (type === 'ortu_slb' && currentPeserta && !isSlb) {
+        document.getElementById('slbWarningJenjang').textContent = jenjang || '-';
+        slbWarn.classList.remove('hidden');
+      } else {
+        slbWarn.classList.add('hidden');
+      }
+
+      renderDocChecklist();
+    }
+
+    function renderDocChecklist() {
+      const rule = PICKUP_RULES[selectedPickupType];
+      const container = document.getElementById('docChecklistItems');
+      container.innerHTML = '';
+
+      rule.docs.forEach((docText, idx) => {
+        const label = document.createElement('label');
+        label.className = 'flex items-start gap-2.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-300 cursor-pointer select-none transition';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'doc-check mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500';
+        cb.dataset.index = String(idx);
+        cb.addEventListener('change', updateDocChecklistState);
+
+        const span = document.createElement('span');
+        span.className = 'text-xs text-slate-700 leading-snug';
+        if (docText.startsWith('Menunjukkan:')) {
+          const strong = document.createElement('strong');
+          strong.className = 'text-indigo-900';
+          strong.textContent = 'Menunjukkan: ';
+          span.appendChild(strong);
+          span.appendChild(document.createTextNode(docText.replace(/^Menunjukkan:\s*/, '')));
+        } else {
+          span.textContent = docText;
+        }
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+
+      updateDocChecklistState();
+    }
+
+    function updateDocChecklistState() {
+      const checks = Array.from(document.querySelectorAll('#docChecklistItems .doc-check'));
+      const total = checks.length;
+      const checkedCount = checks.filter((c) => c.checked).length;
+      const allChecked = total > 0 && checkedCount === total;
+
+      document.getElementById('docCheckCount').textContent = `${checkedCount}/${total}`;
+      document.getElementById('btnCheckAllDocs').textContent = allChecked ? 'Batal Semua' : 'Centang Semua';
+      document.getElementById('btnSubmit').disabled = !allChecked;
+    }
+
+    function toggleAllDocs() {
+      const checks = Array.from(document.querySelectorAll('#docChecklistItems .doc-check'));
+      const allChecked = checks.length > 0 && checks.every((c) => c.checked);
+      checks.forEach((c) => { c.checked = !allChecked; });
+      updateDocChecklistState();
+    }
 
     function getApiUrl() {
       const saved = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
@@ -407,10 +554,6 @@
 
       document.getElementById('verifikatorSelect').addEventListener('change', (e) => {
         localStorage.setItem(STORAGE_VERIFIKATOR_KEY, e.target.value);
-      });
-
-      document.getElementById('confirmCheck').addEventListener('change', (e) => {
-        document.getElementById('btnSubmit').disabled = !e.target.checked;
       });
 
       searchInput.addEventListener('input', () => {
@@ -689,8 +832,6 @@
       const infoBox = document.getElementById('verifiedInfoBox');
       const actionArea = document.getElementById('verifyActionArea');
       document.getElementById('catatanInput').value = '';
-      document.getElementById('confirmCheck').checked = false;
-      document.getElementById('btnSubmit').disabled = true;
 
       if (isVerified) {
         document.getElementById('vName').textContent = p.verifikator || '-';
@@ -706,6 +847,8 @@
       } else {
         infoBox.classList.add('hidden');
         actionArea.classList.remove('hidden');
+        const isSlb = String(p.bentukPendidikan || '').toUpperCase().includes('SLB');
+        selectPickupType(isSlb ? 'ortu_slb' : 'siswa');
       }
 
       const card = document.getElementById('detailCard');
@@ -728,12 +871,15 @@
         return;
       }
 
-      if (!document.getElementById('confirmCheck').checked) {
-        showAlert('warning', 'Centang konfirmasi pencocokan dokumen terlebih dahulu.');
+      const checks = Array.from(document.querySelectorAll('#docChecklistItems .doc-check'));
+      if (checks.length === 0 || !checks.every((c) => c.checked)) {
+        showAlert('warning', 'Pastikan seluruh dokumen persyaratan sudah dicentang lengkap terlebih dahulu.');
         return;
       }
 
-      const catatan = document.getElementById('catatanInput').value.trim();
+      const pickupLabel = (PICKUP_RULES[selectedPickupType] && PICKUP_RULES[selectedPickupType].label) || 'Siswa Langsung';
+      const rawCatatan = document.getElementById('catatanInput').value.trim();
+      const catatan = rawCatatan ? `[Pengambil: ${pickupLabel}] ${rawCatatan}` : `[Pengambil: ${pickupLabel}]`;
       const btn = document.getElementById('btnSubmit');
       btn.disabled = true;
       btn.textContent = 'Menyimpan ke Master...';
