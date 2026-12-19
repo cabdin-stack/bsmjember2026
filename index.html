@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifikasi Beasiswa Prasejahtera (GitHub Pages)</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    :root { --navy:#1b365d; --slate:#2c5282; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#cbd5e1; --green:#16a34a; --amber:#d97706; --red:#dc2626; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding-bottom:48px; }
+    header { background:linear-gradient(135deg,var(--navy),var(--slate)); color:#fff; padding:14px 18px; }
+    header h1 { font-size:1.1rem; font-weight:700; }
+    header p { font-size:0.78rem; opacity:0.9; margin-top:2px; }
+    .container { max-width:960px; margin:14px auto; padding:0 12px; }
+    .tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .tab-btn { flex:1; min-width:110px; padding:10px; border:1px solid var(--border); background:#fff; color:var(--navy); border-radius:8px; font-weight:600; cursor:pointer; }
+    .tab-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .card { background:var(--card); border-radius:10px; padding:16px; border:1px solid #e2e8f0; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
+    .card h2 { font-size:0.98rem; color:var(--navy); margin-bottom:10px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input[type="text"], input[type="password"], select, textarea { width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; font-size:0.92rem; }
+    .btn { padding:9px 14px; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-size:0.88rem; }
+    .btn-primary { background:var(--navy); color:#fff; }
+    .btn-success { background:var(--green); color:#fff; }
+    .btn-warning { background:var(--amber); color:#fff; }
+    .btn-outline { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+    .field label { display:block; font-size:0.75rem; font-weight:600; color:var(--muted); margin-bottom:3px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.76rem; font-weight:700; }
+    .badge-v { background:#dcfce7; color:#166534; }
+    .badge-k { background:#fef3c7; color:#92400e; }
+    .badge-none { background:#e2e8f0; color:#334155; }
+    .queue-bar { background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; padding:8px 12px; border-radius:8px; font-size:0.84rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .dup-warn { background:#fee2e2; color:#991b1b; padding:9px 12px; border-radius:8px; font-size:0.84rem; font-weight:600; margin-bottom:10px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
+    .stat-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center; }
+    .stat-box .num { font-size:1.35rem; font-weight:800; color:var(--navy); }
+    .stat-box .lbl { font-size:0.75rem; color:var(--muted); }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+    th, td { padding:7px 9px; border-bottom:1px solid #e2e8f0; text-align:left; }
+    th { background:#f8fafc; color:var(--navy); }
+    .result-item { padding:9px 11px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:7px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+    .result-item:hover { background:#f8fafc; border-color:var(--slate); }
+    .hidden { display:none !important; }
+    #reader { max-width:380px; margin:10px auto; }
+    .toast { position:fixed; bottom:18px; right:18px; padding:11px 16px; border-radius:8px; color:#fff; font-weight:600; display:none; z-index:999; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Verifikasi Beasiswa Prasejahtera — Mode Cepat (v3)</h1>
+    <p>Frontend GitHub Pages + API Google Apps Script (LOG_VERIFIKASI + Antrean Lokal)</p>
+  </header>
+
+  <div class="container">
+    <div id="queueBar" class="queue-bar">
+      <span>Antrean lokal belum terkirim: <strong id="qCount">0</strong> data</span>
+      <button class="btn btn-primary" style="padding:5px 10px;font-size:0.8rem;" onclick="flushQueue()">Kirim Antrean Sekarang</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('scan',this)">📷 Scan & Verifikasi</button>
+      <button class="tab-btn" onclick="showTab('rekap',this)">📊 Rekap Master</button>
+      <button class="tab-btn" onclick="showTab('cfg',this)">⚙️ Koneksi API</button>
+    </div>
+
+    <!-- TAB SCAN -->
+    <div id="tab-scan">
+      <div class="card">
+        <h2>Scan Barcode / Cari Peserta</h2>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="qInput" placeholder="Scan barcode atau ketik No. / No_SK / NIK / NISN / VA / Nama..." onkeydown="if(event.key==='Enter') doCari();">
+          <button class="btn btn-primary" onclick="doCari()">Cari</button>
+          <button class="btn btn-outline" id="btnCam" onclick="toggleCam()">Buka Kamera</button>
+        </div>
+        <div id="reader" class="hidden"></div>
+        <div id="sMsg" style="font-size:0.83rem;color:var(--muted);"></div>
+      </div>
+
+      <div id="listBox" class="card hidden">
+        <h2>Pilih Peserta (<span id="resCnt">0</span>)</h2>
+        <div id="resList"></div>
+      </div>
+
+      <div id="detailBox" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <div><h2 style="margin:0;">Verifikasi & Koreksi Data</h2><small id="metaInfo" style="color:var(--muted);"></small></div>
+          <span id="statusBadge" class="badge badge-none">BELUM HADIR</span>
+        </div>
+        <div id="dupWarn" class="dup-warn hidden">⚠️ PERHATIAN: Peserta ini SUDAH berstatus HADIR (V) di master!</div>
+
+        <input type="hidden" id="f_row">
+        <input type="hidden" id="f_kode">
+        <input type="hidden" id="f_no">
+        <input type="hidden" id="f_nosk">
+        <div class="form-grid">
+          <div class="field"><label>Nama Siswa</label><input type="text" id="f_nama"></div>
+          <div class="field"><label>NIK</label><input type="text" id="f_nik"></div>
+          <div class="field"><label>NISN</label><input type="text" id="f_nisn"></div>
+          <div class="field"><label>Nama Sekolah</label><input type="text" id="f_sekolah"></div>
+          <div class="field"><label>Jenjang</label>
+            <select id="f_jenjang"><option value="SMA">SMA</option><option value="SMK">SMK</option><option value="SLB">SLB</option></select>
+          </div>
+          <div class="field"><label>Status Sekolah</label>
+            <select id="f_status_skl"><option value="Swasta">Swasta</option><option value="Negeri">Negeri</option></select>
+          </div>
+          <div class="field"><label>No Virtual Account</label><input type="text" id="f_va"></div>
+          <div class="field"><label>Ruang Distribusi</label><input type="text" id="f_ruang"></div>
+          <div class="field"><label>Verifikator</label><input type="text" id="f_verif" placeholder="Nama petugas"></div>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label id="lblCatatan">Catatan / Log Koreksi / Pendamping (SLB)</label>
+          <textarea id="f_catatan" rows="2" placeholder="Tulis koreksi atau nama pendamping jika ada..."></textarea>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-success" onclick="simpan('V')">✅ Sesuai & Hadir (V)</button>
+          <button class="btn btn-warning" onclick="simpan('K')">⚠️ Kasus Khusus (K)</button>
+          <button class="btn btn-outline" onclick="resetForm()">Batal / Berikutnya</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB REKAP -->
+    <div id="tab-rekap" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;">Rekap Master (DATA_INDUK)</h2>
+          <button class="btn btn-outline" onclick="loadRekap()">↻ Refresh</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="num" id="st-tot">0</div><div class="lbl">Total Peserta</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--green);" id="st-v">0</div><div class="lbl">Hadir (V)</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--amber);" id="st-k">0</div><div class="lbl">Kasus (K)</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--muted);" id="st-b">0</div><div class="lbl">Belum Hadir</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--navy);font-size:1.1rem;" id="st-nom">Rp0</div><div class="lbl">Nominal Tersalurkan</div></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Ruang</th><th>Total</th><th>Hadir (V)</th><th>Kasus (K)</th><th>Belum</th><th>Nominal (Rp)</th></tr></thead>
+            <tbody id="rekapBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB PENGATURAN API -->
+    <div id="tab-cfg" class="hidden">
+      <div class="card">
+        <h2>Pengaturan Koneksi Apps Script API</h2>
+        <div class="field" style="margin-bottom:10px;">
+          <label>URL Web App Google Apps Script (/exec)</label>
+          <input type="text" id="cfgUrl" placeholder="https://script.google.com/macros/s/....../exec">
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Token Panitia (harus sama dengan API_TOKEN di Code-api.gs)</label>
+          <input type="password" id="cfgToken" placeholder="Contoh: CABDIN-JBR-2026">
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" onclick="saveCfg()">Simpan & Tes Koneksi</button>
+        </div>
+        <p id="cfgStatus" style="font-size:0.84rem;color:var(--muted);margin-top:8px;"></p>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const LS_URL = 'bp_api_url';
+    const LS_TOK = 'bp_api_token';
+    const LS_Q   = 'bp_sync_queue';
+    let qr = null, camOn = false, flushing = false;
+
+    function getUrl() { return (localStorage.getItem(LS_URL) || '').trim(); }
+    function getTok() { return (localStorage.getItem(LS_TOK) || '').trim(); }
+    function getQueue() { try { return JSON.parse(localStorage.getItem(LS_Q) || '[]'); } catch(e){ return []; } }
+    function setQueue(arr) { localStorage.setItem(LS_Q, JSON.stringify(arr)); updateQueueUI(); }
+    function updateQueueUI() { document.getElementById('qCount').textContent = getQueue().length; }
+
+    function toast(m, ok=true) {
+      const t = document.getElementById('toast');
+      t.textContent = m;
+      t.style.background = ok ? '#16a34a' : '#dc2626';
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    function showTab(n, b) {
+      document.getElementById('tab-scan').classList.toggle('hidden', n !== 'scan');
+      document.getElementById('tab-rekap').classList.toggle('hidden', n !== 'rekap');
+      document.getElementById('tab-cfg').classList.toggle('hidden', n !== 'cfg');
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      if (n === 'rekap') loadRekap();
+      if (n === 'cfg') {
+        document.getElementById('cfgUrl').value = getUrl();
+        document.getElementById('cfgToken').value = getTok();
+      }
+    }
+
+    async function saveCfg() {
+      const u = document.getElementById('cfgUrl').value.trim();
+      const t = document.getElementById('cfgToken').value.trim();
+      localStorage.setItem(LS_URL, u);
+      localStorage.setItem(LS_TOK, t);
+      document.getElementById('cfgStatus').textContent = 'Menguji koneksi...';
+      try {
+        const res = await fetch(`${u}?action=ping&token=${encodeURIComponent(t)}`);
+        const j = await res.json();
+        document.getElementById('cfgStatus').textContent = j.message;
+        toast(j.ok ? 'Koneksi berhasil!' : j.message, j.ok);
+      } catch (e) {
+        document.getElementById('cfgStatus').textContent = 'Gagal terhubung: ' + e.message;
+        toast('Gagal terhubung ke API', false);
+      }
+    }
+
+    function toggleCam() {
+      const d = document.getElementById('reader'), b = document.getElementById('btnCam');
+      if (camOn) {
+        qr.stop().then(() => { d.classList.add('hidden'); b.textContent = 'Buka Kamera'; camOn = false; });
+        return;
+      }
+      d.classList.remove('hidden'); b.textContent = 'Tutup Kamera';
+      qr = new Html5Qrcode("reader");
+      qr.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 130 } }, txt => {
+        document.getElementById('qInput').value = txt.trim();
+        toggleCam();
+        doCari();
+      }).then(() => camOn = true).catch(e => { toast('Kamera error: ' + e, false); d.classList.add('hidden'); b.textContent = 'Buka Kamera'; });
+    }
+
+    async function doCari() {
+      const u = getUrl(), t = getTok();
+      if (!u || !t) { toast('Isi URL API & Token di tab Koneksi API dulu.', false); return; }
+      const q = document.getElementById('qInput').value.trim();
+      if (!q) return;
+      document.getElementById('sMsg').textContent = 'Mencari...';
+      document.getElementById('listBox').classList.add('hidden');
+      document.getElementById('detailBox').classList.add('hidden');
+      try {
+        const res = await fetch(`${u}?action=search&q=${encodeURIComponent(q)}&token=${encodeURIComponent(t)}`);
+        const j = await res.json();
+        if (!j.ok) { document.getElementById('sMsg').textContent = j.message; toast(j.message, false); return; }
+        document.getElementById('sMsg').textContent = j.count + ' data ditemukan.';
+        if (j.count === 1) { buka(j.data[0]); return; }
+        document.getElementById('resCnt').textContent = j.count;
+        const c = document.getElementById('resList'); c.innerHTML = '';
+        j.data.forEach(it => {
+          const el = document.createElement('div'); el.className = 'result-item';
+          const bc = it.status === 'V' ? 'badge-v' : (it.status === 'K' ? 'badge-k' : 'badge-none');
+          const bt = it.status === 'V' ? 'HADIR' : (it.status === 'K' ? 'KASUS' : 'BELUM');
+          el.innerHTML = `<div><strong>${it.namaSiswa}</strong> (${it.noSk})<br><small>${it.kodeAntrean} • NIK: ${it.nik} • ${it.namaSekolah} • ${it.ruangDistribusi}</small></div><span class="badge ${bc}">${bt}</span>`;
+          el.onclick = () => buka(it); c.appendChild(el);
+        });
+        document.getElementById('listBox').classList.remove('hidden');
+      } catch (e) {
+        document.getElementById('sMsg').textContent = 'Gagal mencari: ' + e.message;
+        toast('Koneksi gagal saat mencari', false);
+      }
+    }
+
+    function buka(it) {
+      document.getElementById('listBox').classList.add('hidden');
+      document.getElementById('detailBox').classList.remove('hidden');
+      document.getElementById('f_row').value = it.rowIndex;
+      document.getElementById('f_kode').value = it.kodeAntrean;
+      document.getElementById('f_no').value = it.no;
+      document.getElementById('f_nosk').value = it.noSk;
+      document.getElementById('metaInfo').textContent = `Kode: ${it.kodeAntrean} | No.: ${it.no} | No_SK: ${it.noSk} | Rp${Number(it.nominal).toLocaleString('id-ID')}`;
+      document.getElementById('f_nama').value = it.namaSiswa;
+      document.getElementById('f_nik').value = it.nik;
+      document.getElementById('f_nisn').value = it.nisn;
+      document.getElementById('f_sekolah').value = it.namaSekolah;
+      document.getElementById('f_jenjang').value = it.jenjang || 'SMA';
+      document.getElementById('f_status_skl').value = it.statusSekolah || 'Swasta';
+      document.getElementById('f_va').value = it.noVa;
+      document.getElementById('f_ruang').value = it.ruangDistribusi || it.ruangAsli;
+      document.getElementById('f_verif').value = it.verifikator || localStorage.getItem('lastVerif') || '';
+      document.getElementById('f_catatan').value = it.catatan || '';
+      document.getElementById('dupWarn').classList.toggle('hidden', it.status !== 'V');
+      const b = document.getElementById('statusBadge');
+      b.className = 'badge ' + (it.status === 'V' ? 'badge-v' : (it.status === 'K' ? 'badge-k' : 'badge-none'));
+      b.textContent = it.status === 'V' ? 'SUDAH HADIR (V)' : (it.status === 'K' ? 'KASUS KHUSUS (K)' : 'BELUM HADIR');
+    }
+
+    function simpan(st) {
+      const v = document.getElementById('f_verif').value.trim();
+      if (v) localStorage.setItem('lastVerif', v);
+      const item = {
+        rowIndex: document.getElementById('f_row').value,
+        kodeAntrean: document.getElementById('f_kode').value,
+        no: document.getElementById('f_no').value,
+        noSk: document.getElementById('f_nosk').value,
+        namaSiswa: document.getElementById('f_nama').value,
+        nik: document.getElementById('f_nik').value,
+        nisn: document.getElementById('f_nisn').value,
+        namaSekolah: document.getElementById('f_sekolah').value,
+        jenjang: document.getElementById('f_jenjang').value,
+        statusSekolah: document.getElementById('f_status_skl').value,
+        noVa: document.getElementById('f_va').value,
+        ruangDistribusi: document.getElementById('f_ruang').value,
+        verifikator: v,
+        catatan: document.getElementById('f_catatan').value,
+        status: st
+      };
+      // Simpan ke antrean lokal dulu (instan, anti-lemot!)
+      const q = getQueue();
+      q.push(item);
+      setQueue(q);
+      toast('Tersimpan lokal (' + st + '). Mengirim ke server...', true);
+      resetForm();
+      flushQueue();
+    }
+
+    async function flushQueue() {
+      if (flushing) return;
+      const u = getUrl(), t = getTok();
+      const q = getQueue();
+      if (!u || !t || q.length === 0) return;
+      flushing = true;
+      try {
+        await fetch(u, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: t, items: q })
+        });
+        setQueue([]);
+      } catch (e) {
+        toast('Jaringan lambat; data aman di antrean lokal.', false);
+      } finally {
+        flushing = false;
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('detailBox').classList.add('hidden');
+      document.getElementById('qInput').value = '';
+      document.getElementById('sMsg').textContent = '';
+      document.getElementById('qInput').focus();
+    }
+
+    async function loadRekap() {
+      const u = getUrl(), t = getTok();
+      if (!u || !t) return;
+      try {
+        const res = await fetch(`${u}?action=rekap&token=${encodeURIComponent(t)}`);
+        const r = await res.json();
+        if (!r.ok) return;
+        document.getElementById('st-tot').textContent = r.summary.total;
+        document.getElementById('st-v').textContent = r.summary.hadir;
+        document.getElementById('st-k').textContent = r.summary.kasus;
+        document.getElementById('st-b').textContent = r.summary.belum;
+        document.getElementById('st-nom').textContent = 'Rp' + Number(r.summary.nominalTersalurkan).toLocaleString('id-ID');
+        document.getElementById('rekapBody').innerHTML = r.perRuang.map(x => `<tr><td><strong>${x.ruang}</strong></td><td>${x.total}</td><td style="color:#166534;font-weight:700;">${x.hadir}</td><td style="color:#92400e;font-weight:700;">${x.kasus}</td><td>${x.belum}</td><td>${Number(x.nominal).toLocaleString('id-ID')}</td></tr>`).join('');
+      } catch (e) {}
+    }
+
+    setInterval(flushQueue, 8000);
+    window.onload = () => {
+      updateQueueUI();
+      document.getElementById('qInput').focus();
+    };
+  </script>
+</body>
+</html>
