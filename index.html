@@ -1,367 +1,397 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verifikasi Beasiswa Prasejahtera (GitHub Pages)</title>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Beasiswa Prasejahtera</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root { --navy:#1b365d; --slate:#2c5282; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#cbd5e1; --green:#16a34a; --amber:#d97706; --red:#dc2626; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
-    body { background:var(--bg); color:var(--text); padding-bottom:48px; }
-    header { background:linear-gradient(135deg,var(--navy),var(--slate)); color:#fff; padding:14px 18px; }
-    header h1 { font-size:1.1rem; font-weight:700; }
-    header p { font-size:0.78rem; opacity:0.9; margin-top:2px; }
-    .container { max-width:960px; margin:14px auto; padding:0 12px; }
-    .tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-    .tab-btn { flex:1; min-width:110px; padding:10px; border:1px solid var(--border); background:#fff; color:var(--navy); border-radius:8px; font-weight:600; cursor:pointer; }
-    .tab-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
-    .card { background:var(--card); border-radius:10px; padding:16px; border:1px solid #e2e8f0; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
-    .card h2 { font-size:0.98rem; color:var(--navy); margin-bottom:10px; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    input[type="text"], input[type="password"], select, textarea { width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; font-size:0.92rem; }
-    .btn { padding:9px 14px; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-size:0.88rem; }
-    .btn-primary { background:var(--navy); color:#fff; }
-    .btn-success { background:var(--green); color:#fff; }
-    .btn-warning { background:var(--amber); color:#fff; }
-    .btn-outline { background:#fff; color:var(--navy); border:1px solid var(--navy); }
-    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
-    .field label { display:block; font-size:0.75rem; font-weight:600; color:var(--muted); margin-bottom:3px; }
-    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:0.76rem; font-weight:700; }
-    .badge-v { background:#dcfce7; color:#166534; }
-    .badge-k { background:#fef3c7; color:#92400e; }
-    .badge-none { background:#e2e8f0; color:#334155; }
-    .queue-bar { background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; padding:8px 12px; border-radius:8px; font-size:0.84rem; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
-    .dup-warn { background:#fee2e2; color:#991b1b; padding:9px 12px; border-radius:8px; font-size:0.84rem; font-weight:600; margin-bottom:10px; }
-    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
-    .stat-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center; }
-    .stat-box .num { font-size:1.35rem; font-weight:800; color:var(--navy); }
-    .stat-box .lbl { font-size:0.75rem; color:var(--muted); }
-    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
-    th, td { padding:7px 9px; border-bottom:1px solid #e2e8f0; text-align:left; }
-    th { background:#f8fafc; color:var(--navy); }
-    .result-item { padding:9px 11px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:7px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
-    .result-item:hover { background:#f8fafc; border-color:var(--slate); }
-    .hidden { display:none !important; }
-    #reader { max-width:380px; margin:10px auto; }
-    .toast { position:fixed; bottom:18px; right:18px; padding:11px 16px; border-radius:8px; color:#fff; font-weight:600; display:none; z-index:999; }
+    body { font-family: system-ui, -apple-system, sans-serif; }
   </style>
 </head>
-<body>
-  <header>
-    <h1>Verifikasi Beasiswa Prasejahtera — Mode Cepat (v3)</h1>
-    <p>Frontend GitHub Pages + API Google Apps Script (LOG_VERIFIKASI + Antrean Lokal)</p>
+<body class="bg-slate-100 min-h-screen text-slate-800 pb-12">
+
+  <!-- Header -->
+  <header class="bg-indigo-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Verifikasi Beasiswa Prasejahtera</h1>
+        <p class="text-xs text-indigo-200">Pencocokan Dokumen &amp; Penyaluran Bansos</p>
+      </div>
+      <div class="flex gap-3 text-xs">
+        <div class="bg-indigo-800/80 px-3 py-1.5 rounded-lg text-center">
+          <div class="text-indigo-200">Total</div>
+          <div id="statTotal" class="font-bold text-sm">-</div>
+        </div>
+        <div class="bg-emerald-700/90 px-3 py-1.5 rounded-lg text-center">
+          <div class="text-emerald-100">Terverifikasi</div>
+          <div id="statVerified" class="font-bold text-sm">-</div>
+        </div>
+        <div class="bg-amber-600/90 px-3 py-1.5 rounded-lg text-center">
+          <div class="text-amber-100">Belum</div>
+          <div id="statRemaining" class="font-bold text-sm">-</div>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <div class="container">
-    <div id="queueBar" class="queue-bar">
-      <span>Antrean lokal belum terkirim: <strong id="qCount">0</strong> data</span>
-      <button class="btn btn-primary" style="padding:5px 10px;font-size:0.8rem;" onclick="flushQueue()">Kirim Antrean Sekarang</button>
-    </div>
+  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-4">
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('scan',this)">📷 Scan & Verifikasi</button>
-      <button class="tab-btn" onclick="showTab('rekap',this)">📊 Rekap Master</button>
-      <button class="tab-btn" onclick="showTab('cfg',this)">⚙️ Koneksi API</button>
-    </div>
-
-    <!-- TAB SCAN -->
-    <div id="tab-scan">
-      <div class="card">
-        <h2>Scan Barcode / Cari Peserta</h2>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="text" id="qInput" placeholder="Scan barcode atau ketik No. / No_SK / NIK / NISN / VA / Nama..." onkeydown="if(event.key==='Enter') doCari();">
-          <button class="btn btn-primary" onclick="doCari()">Cari</button>
-          <button class="btn btn-outline" id="btnCam" onclick="toggleCam()">Buka Kamera</button>
-        </div>
-        <div id="reader" class="hidden"></div>
-        <div id="sMsg" style="font-size:0.83rem;color:var(--muted);"></div>
+    <!-- Panel Verifikator & Pencarian -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div>
+        <label for="verifikatorSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">
+          Nama Verifikator Aktif
+        </label>
+        <select id="verifikatorSelect"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="">-- Memuat daftar verifikator... --</option>
+        </select>
       </div>
 
-      <div id="listBox" class="card hidden">
-        <h2>Pilih Peserta (<span id="resCnt">0</span>)</h2>
-        <div id="resList"></div>
+      <form id="searchForm" class="flex flex-col sm:flex-row gap-2">
+        <input id="searchInput" type="text" autocomplete="off"
+          placeholder="Ketik No Urut, No_SK, NISN, atau NIK..."
+          class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button id="btnSearch" type="submit"
+          class="bg-indigo-700 hover:bg-indigo-800 active:bg-indigo-900 text-white font-semibold px-6 py-2.5 rounded-lg transition text-sm">
+          Cari Data
+        </button>
+      </form>
+    </section>
+
+    <!-- Notifikasi -->
+    <div id="alertBox" class="hidden rounded-xl p-4 text-sm font-medium border"></div>
+
+    <!-- Pilihan jika NISN duplikat / lebih dari 1 hasil -->
+    <section id="multipleResults" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2">
+      <h2 class="text-sm font-bold text-slate-700">Ditemukan lebih dari 1 data, pilih peserta yang sesuai:</h2>
+      <div id="multipleList" class="divide-y divide-slate-100"></div>
+    </section>
+
+    <!-- Kartu Detail Peserta -->
+    <section id="detailCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <!-- Banner Status -->
+      <div id="statusBanner" class="px-4 py-3 text-sm font-bold flex items-center justify-between">
+        <span id="statusBannerText">STATUS</span>
+        <span id="ruangBadge" class="bg-white/25 px-2.5 py-0.5 rounded text-xs">RUANG</span>
       </div>
 
-      <div id="detailBox" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-          <div><h2 style="margin:0;">Verifikasi & Koreksi Data</h2><small id="metaInfo" style="color:var(--muted);"></small></div>
-          <span id="statusBadge" class="badge badge-none">BELUM HADIR</span>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="text-xs text-slate-500 uppercase font-semibold">Nama Siswa</div>
+          <div id="dNama" class="text-2xl font-bold text-slate-900 tracking-tight mt-0.5">-</div>
         </div>
-        <div id="dupWarn" class="dup-warn hidden">⚠️ PERHATIAN: Peserta ini SUDAH berstatus HADIR (V) di master!</div>
 
-        <input type="hidden" id="f_row">
-        <input type="hidden" id="f_kode">
-        <input type="hidden" id="f_no">
-        <input type="hidden" id="f_nosk">
-        <div class="form-grid">
-          <div class="field"><label>Nama Siswa</label><input type="text" id="f_nama"></div>
-          <div class="field"><label>NIK</label><input type="text" id="f_nik"></div>
-          <div class="field"><label>NISN</label><input type="text" id="f_nisn"></div>
-          <div class="field"><label>Nama Sekolah</label><input type="text" id="f_sekolah"></div>
-          <div class="field"><label>Jenjang</label>
-            <select id="f_jenjang"><option value="SMA">SMA</option><option value="SMK">SMK</option><option value="SLB">SLB</option></select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="bg-slate-50 rounded-lg p-3">
+            <div class="text-xs text-slate-500">Nomor Urut / No_SK</div>
+            <div class="font-bold text-slate-800 mt-0.5"><span id="dNo">-</span> / <span id="dNoSk">-</span></div>
           </div>
-          <div class="field"><label>Status Sekolah</label>
-            <select id="f_status_skl"><option value="Swasta">Swasta</option><option value="Negeri">Negeri</option></select>
+          <div class="bg-slate-50 rounded-lg p-3">
+            <div class="text-xs text-slate-500">NISN</div>
+            <div id="dNisn" class="font-bold text-slate-800 mt-0.5 font-mono">-</div>
           </div>
-          <div class="field"><label>No Virtual Account</label><input type="text" id="f_va"></div>
-          <div class="field"><label>Ruang Distribusi</label><input type="text" id="f_ruang"></div>
-          <div class="field"><label>Verifikator</label><input type="text" id="f_verif" placeholder="Nama petugas"></div>
+          <div class="bg-slate-50 rounded-lg p-3">
+            <div class="text-xs text-slate-500">NIK</div>
+            <div id="dNik" class="font-bold text-slate-800 mt-0.5 font-mono">-</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3">
+            <div class="text-xs text-slate-500">No Virtual Account</div>
+            <div id="dVa" class="font-bold text-slate-800 mt-0.5 font-mono">-</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 sm:col-span-2">
+            <div class="text-xs text-slate-500">Asal Sekolah</div>
+            <div id="dSekolah" class="font-bold text-slate-800 mt-0.5">-</div>
+            <div class="text-xs text-slate-600 mt-0.5">
+              Jenjang: <span id="dBentuk" class="font-semibold">-</span> &bull;
+              Status: <span id="dStatusSekolah" class="font-semibold">-</span>
+            </div>
+          </div>
+          <div class="bg-indigo-50 rounded-lg p-3 sm:col-span-2 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-indigo-700 font-semibold">Nominal Bantuan</div>
+              <div id="dNominal" class="text-xl font-bold text-indigo-900 mt-0.5">Rp1.000.000</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-indigo-700 font-semibold">Ruang Verifikasi</div>
+              <div id="dRuang" class="text-lg font-bold text-indigo-900 mt-0.5">-</div>
+            </div>
+          </div>
         </div>
-        <div class="field" style="margin-top:10px;">
-          <label id="lblCatatan">Catatan / Log Koreksi / Pendamping (SLB)</label>
-          <textarea id="f_catatan" rows="2" placeholder="Tulis koreksi atau nama pendamping jika ada..."></textarea>
-        </div>
-        <div class="row" style="margin-top:12px;">
-          <button class="btn btn-success" onclick="simpan('V')">✅ Sesuai & Hadir (V)</button>
-          <button class="btn btn-warning" onclick="simpan('K')">⚠️ Kasus Khusus (K)</button>
-          <button class="btn btn-outline" onclick="resetForm()">Batal / Berikutnya</button>
-        </div>
-      </div>
-    </div>
 
-    <!-- TAB REKAP -->
-    <div id="tab-rekap" class="hidden">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h2 style="margin:0;">Rekap Master (DATA_INDUK)</h2>
-          <button class="btn btn-outline" onclick="loadRekap()">↻ Refresh</button>
+        <!-- Info Verifikator Sebelumnya (Jika sudah diverifikasi) -->
+        <div id="verifiedInfoBox" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
+          Sudah diverifikasi oleh <strong id="vName">-</strong> pada <strong id="vTime">-</strong>.
+          <div id="vNoteWrap" class="hidden mt-1 text-xs">Catatan: <span id="vNote"></span></div>
         </div>
-        <div class="stats-grid">
-          <div class="stat-box"><div class="num" id="st-tot">0</div><div class="lbl">Total Peserta</div></div>
-          <div class="stat-box"><div class="num" style="color:var(--green);" id="st-v">0</div><div class="lbl">Hadir (V)</div></div>
-          <div class="stat-box"><div class="num" style="color:var(--amber);" id="st-k">0</div><div class="lbl">Kasus (K)</div></div>
-          <div class="stat-box"><div class="num" style="color:var(--muted);" id="st-b">0</div><div class="lbl">Belum Hadir</div></div>
-          <div class="stat-box"><div class="num" style="color:var(--navy);font-size:1.1rem;" id="st-nom">Rp0</div><div class="lbl">Nominal Tersalurkan</div></div>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead><tr><th>Ruang</th><th>Total</th><th>Hadir (V)</th><th>Kasus (K)</th><th>Belum</th><th>Nominal (Rp)</th></tr></thead>
-            <tbody id="rekapBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
 
-    <!-- TAB PENGATURAN API -->
-    <div id="tab-cfg" class="hidden">
-      <div class="card">
-        <h2>Pengaturan Koneksi Apps Script API</h2>
-        <div class="field" style="margin-bottom:10px;">
-          <label>URL Web App Google Apps Script (/exec)</label>
-          <input type="text" id="cfgUrl" placeholder="https://script.google.com/macros/s/....../exec">
+        <!-- Area Aksi Verifikasi (Jika belum diverifikasi) -->
+        <div id="verifyActionArea" class="space-y-3 pt-2 border-t border-slate-100">
+          <div>
+            <label for="catatanInput" class="block text-xs font-semibold text-slate-600 mb-1">
+              Catatan Verifikasi (Opsional)
+            </label>
+            <input id="catatanInput" type="text" placeholder="Contoh: Dokumen lengkap sesuai KK/KTP"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <button id="btnSubmit" type="button" onclick="handleSubmit()"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-base">
+            Kirim &amp; Verifikasi Berhak Bansos
+          </button>
         </div>
-        <div class="field" style="margin-bottom:10px;">
-          <label>Token Panitia (harus sama dengan API_TOKEN di Code-api.gs)</label>
-          <input type="password" id="cfgToken" placeholder="Contoh: CABDIN-JBR-2026">
-        </div>
-        <div class="row">
-          <button class="btn btn-primary" onclick="saveCfg()">Simpan & Tes Koneksi</button>
-        </div>
-        <p id="cfgStatus" style="font-size:0.84rem;color:var(--muted);margin-top:8px;"></p>
       </div>
-    </div>
-  </div>
-  <div id="toast" class="toast"></div>
+    </section>
+
+  </main>
 
   <script>
-    const LS_URL = 'bp_api_url';
-    const LS_TOK = 'bp_api_token';
-    const LS_Q   = 'bp_sync_queue';
-    let qr = null, camOn = false, flushing = false;
+    let currentPeserta = null;
 
-    function getUrl() { return (localStorage.getItem(LS_URL) || '').trim(); }
-    function getTok() { return (localStorage.getItem(LS_TOK) || '').trim(); }
-    function getQueue() { try { return JSON.parse(localStorage.getItem(LS_Q) || '[]'); } catch(e){ return []; } }
-    function setQueue(arr) { localStorage.setItem(LS_Q, JSON.stringify(arr)); updateQueueUI(); }
-    function updateQueueUI() { document.getElementById('qCount').textContent = getQueue().length; }
+    // Inisialisasi saat halaman dibuka
+    window.addEventListener('DOMContentLoaded', () => {
+      loadInitialData();
+      document.getElementById('searchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSearch();
+      });
+      document.getElementById('verifikatorSelect').addEventListener('change', (e) => {
+        localStorage.setItem('selectedVerifikator', e.target.value);
+      });
+    });
 
-    function toast(m, ok=true) {
-      const t = document.getElementById('toast');
-      t.textContent = m;
-      t.style.background = ok ? '#16a34a' : '#dc2626';
-      t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 3000);
+    function loadInitialData() {
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res.error) {
+            showAlert('error', res.error);
+            return;
+          }
+          const sel = document.getElementById('verifikatorSelect');
+          sel.innerHTML = '<option value="">-- Pilih Nama Verifikator --</option>';
+          res.verifikators.forEach((name) => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            sel.appendChild(opt);
+          });
+
+          const saved = localStorage.getItem('selectedVerifikator');
+          if (saved && res.verifikators.includes(saved)) {
+            sel.value = saved;
+          }
+
+          updateStats(res.stats);
+          document.getElementById('searchInput').focus();
+        })
+        .withFailureHandler((err) => {
+          showAlert('error', 'Gagal memuat data awal: ' + err.message);
+        })
+        .getInitialData();
     }
 
-    function showTab(n, b) {
-      document.getElementById('tab-scan').classList.toggle('hidden', n !== 'scan');
-      document.getElementById('tab-rekap').classList.toggle('hidden', n !== 'rekap');
-      document.getElementById('tab-cfg').classList.toggle('hidden', n !== 'cfg');
-      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      if (n === 'rekap') loadRekap();
-      if (n === 'cfg') {
-        document.getElementById('cfgUrl').value = getUrl();
-        document.getElementById('cfgToken').value = getTok();
+    function updateStats(stats) {
+      if (!stats) return;
+      document.getElementById('statTotal').textContent = stats.total.toLocaleString('id-ID');
+      document.getElementById('statVerified').textContent = stats.verified.toLocaleString('id-ID');
+      document.getElementById('statRemaining').textContent = stats.remaining.toLocaleString('id-ID');
+    }
+
+    function refreshStatsOnly() {
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res && res.stats) updateStats(res.stats);
+        })
+        .getInitialData();
+    }
+
+    function showAlert(type, message) {
+      const box = document.getElementById('alertBox');
+      box.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-800',
+        'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+        'bg-amber-50', 'border-amber-200', 'text-amber-800');
+      if (type === 'error') {
+        box.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+      } else if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      } else {
+        box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
       }
+      box.textContent = message;
     }
 
-    async function saveCfg() {
-      const u = document.getElementById('cfgUrl').value.trim();
-      const t = document.getElementById('cfgToken').value.trim();
-      localStorage.setItem(LS_URL, u);
-      localStorage.setItem(LS_TOK, t);
-      document.getElementById('cfgStatus').textContent = 'Menguji koneksi...';
-      try {
-        const res = await fetch(`${u}?action=ping&token=${encodeURIComponent(t)}`);
-        const j = await res.json();
-        document.getElementById('cfgStatus').textContent = j.message;
-        toast(j.ok ? 'Koneksi berhasil!' : j.message, j.ok);
-      } catch (e) {
-        document.getElementById('cfgStatus').textContent = 'Gagal terhubung: ' + e.message;
-        toast('Gagal terhubung ke API', false);
-      }
+    function hideAlert() {
+      document.getElementById('alertBox').classList.add('hidden');
     }
 
-    function toggleCam() {
-      const d = document.getElementById('reader'), b = document.getElementById('btnCam');
-      if (camOn) {
-        qr.stop().then(() => { d.classList.add('hidden'); b.textContent = 'Buka Kamera'; camOn = false; });
+    function formatRupiah(val) {
+      const num = Number(String(val || '').replace(/[^0-9]/g, ''));
+      if (!num) return val || '-';
+      return 'Rp' + num.toLocaleString('id-ID');
+    }
+
+    function handleSearch() {
+      const query = document.getElementById('searchInput').value.trim();
+      hideAlert();
+      document.getElementById('detailCard').classList.add('hidden');
+      document.getElementById('multipleResults').classList.add('hidden');
+
+      if (!query) {
+        showAlert('warning', 'Masukkan Nomor Urut, No_SK, atau NISN terlebih dahulu.');
         return;
       }
-      d.classList.remove('hidden'); b.textContent = 'Tutup Kamera';
-      qr = new Html5Qrcode("reader");
-      qr.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 130 } }, txt => {
-        document.getElementById('qInput').value = txt.trim();
-        toggleCam();
-        doCari();
-      }).then(() => camOn = true).catch(e => { toast('Kamera error: ' + e, false); d.classList.add('hidden'); b.textContent = 'Buka Kamera'; });
+
+      const btn = document.getElementById('btnSearch');
+      btn.disabled = true;
+      btn.textContent = 'Mencari...';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          btn.disabled = false;
+          btn.textContent = 'Cari Data';
+
+          if (!res.found) {
+            showAlert('error', res.message);
+            return;
+          }
+
+          if (res.results.length === 1) {
+            renderDetail(res.results[0]);
+          } else {
+            renderMultiple(res.results);
+          }
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = false;
+          btn.textContent = 'Cari Data';
+          showAlert('error', 'Terjadi kesalahan pencarian: ' + err.message);
+        })
+        .searchPeserta(query);
     }
 
-    async function doCari() {
-      const u = getUrl(), t = getTok();
-      if (!u || !t) { toast('Isi URL API & Token di tab Koneksi API dulu.', false); return; }
-      const q = document.getElementById('qInput').value.trim();
-      if (!q) return;
-      document.getElementById('sMsg').textContent = 'Mencari...';
-      document.getElementById('listBox').classList.add('hidden');
-      document.getElementById('detailBox').classList.add('hidden');
-      try {
-        const res = await fetch(`${u}?action=search&q=${encodeURIComponent(q)}&token=${encodeURIComponent(t)}`);
-        const j = await res.json();
-        if (!j.ok) { document.getElementById('sMsg').textContent = j.message; toast(j.message, false); return; }
-        document.getElementById('sMsg').textContent = j.count + ' data ditemukan.';
-        if (j.count === 1) { buka(j.data[0]); return; }
-        document.getElementById('resCnt').textContent = j.count;
-        const c = document.getElementById('resList'); c.innerHTML = '';
-        j.data.forEach(it => {
-          const el = document.createElement('div'); el.className = 'result-item';
-          const bc = it.status === 'V' ? 'badge-v' : (it.status === 'K' ? 'badge-k' : 'badge-none');
-          const bt = it.status === 'V' ? 'HADIR' : (it.status === 'K' ? 'KASUS' : 'BELUM');
-          el.innerHTML = `<div><strong>${it.namaSiswa}</strong> (${it.noSk})<br><small>${it.kodeAntrean} • NIK: ${it.nik} • ${it.namaSekolah} • ${it.ruangDistribusi}</small></div><span class="badge ${bc}">${bt}</span>`;
-          el.onclick = () => buka(it); c.appendChild(el);
-        });
-        document.getElementById('listBox').classList.remove('hidden');
-      } catch (e) {
-        document.getElementById('sMsg').textContent = 'Gagal mencari: ' + e.message;
-        toast('Koneksi gagal saat mencari', false);
+    function renderMultiple(list) {
+      const wrap = document.getElementById('multipleResults');
+      const container = document.getElementById('multipleList');
+      container.innerHTML = '';
+
+      list.forEach((item) => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full text-left py-2.5 px-2 hover:bg-slate-50 rounded flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div>
+            <div class="font-bold text-slate-900 text-sm">${item.namaSiswa}</div>
+            <div class="text-xs text-slate-500">No: ${item.no} | NISN: ${item.nisn} | ${item.namaSekolah}</div>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded ${
+            item.statusVerifikasi === 'TERVERIFIKASI'
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-indigo-100 text-indigo-800'
+          }">${item.statusVerifikasi === 'TERVERIFIKASI' ? 'Sudah' : 'Pilih'}</span>
+        `;
+        row.onclick = () => {
+          wrap.classList.add('hidden');
+          renderDetail(item);
+        };
+        container.appendChild(row);
+      });
+
+      wrap.classList.remove('hidden');
+    }
+
+    function renderDetail(p) {
+      currentPeserta = p;
+      const isVerified = p.statusVerifikasi === 'TERVERIFIKASI';
+
+      const banner = document.getElementById('statusBanner');
+      banner.className = 'px-4 py-3 text-sm font-bold flex items-center justify-between text-white ' +
+        (isVerified ? 'bg-amber-600' : 'bg-indigo-700');
+      document.getElementById('statusBannerText').textContent = isVerified
+        ? 'SUDAH TERVERIFIKASI'
+        : 'BELUM TERVERIFIKASI — SILAKAN COCOKKAN DOKUMEN';
+      document.getElementById('ruangBadge').textContent = 'RUANG: ' + (p.ruang || '-');
+
+      document.getElementById('dNama').textContent = p.namaSiswa || '-';
+      document.getElementById('dNo').textContent = p.no || '-';
+      document.getElementById('dNoSk').textContent = p.noSk || '-';
+      document.getElementById('dNisn').textContent = p.nisn || '-';
+      document.getElementById('dNik').textContent = p.nik || '-';
+      document.getElementById('dVa').textContent = p.noVa || '-';
+      document.getElementById('dSekolah').textContent = p.namaSekolah || '-';
+      document.getElementById('dBentuk').textContent = p.bentukPendidikan || '-';
+      document.getElementById('dStatusSekolah').textContent = p.statusSekolah || '-';
+      document.getElementById('dNominal').textContent = formatRupiah(p.nominal);
+      document.getElementById('dRuang').textContent = p.ruang || '-';
+
+      const infoBox = document.getElementById('verifiedInfoBox');
+      const actionArea = document.getElementById('verifyActionArea');
+      document.getElementById('catatanInput').value = '';
+
+      if (isVerified) {
+        document.getElementById('vName').textContent = p.verifikator || '-';
+        document.getElementById('vTime').textContent = p.waktuVerifikasi || '-';
+        if (p.catatan) {
+          document.getElementById('vNote').textContent = p.catatan;
+          document.getElementById('vNoteWrap').classList.remove('hidden');
+        } else {
+          document.getElementById('vNoteWrap').classList.add('hidden');
+        }
+        infoBox.classList.remove('hidden');
+        actionArea.classList.add('hidden');
+      } else {
+        infoBox.classList.add('hidden');
+        actionArea.classList.remove('hidden');
       }
+
+      document.getElementById('detailCard').classList.remove('hidden');
     }
 
-    function buka(it) {
-      document.getElementById('listBox').classList.add('hidden');
-      document.getElementById('detailBox').classList.remove('hidden');
-      document.getElementById('f_row').value = it.rowIndex;
-      document.getElementById('f_kode').value = it.kodeAntrean;
-      document.getElementById('f_no').value = it.no;
-      document.getElementById('f_nosk').value = it.noSk;
-      document.getElementById('metaInfo').textContent = `Kode: ${it.kodeAntrean} | No.: ${it.no} | No_SK: ${it.noSk} | Rp${Number(it.nominal).toLocaleString('id-ID')}`;
-      document.getElementById('f_nama').value = it.namaSiswa;
-      document.getElementById('f_nik').value = it.nik;
-      document.getElementById('f_nisn').value = it.nisn;
-      document.getElementById('f_sekolah').value = it.namaSekolah;
-      document.getElementById('f_jenjang').value = it.jenjang || 'SMA';
-      document.getElementById('f_status_skl').value = it.statusSekolah || 'Swasta';
-      document.getElementById('f_va').value = it.noVa;
-      document.getElementById('f_ruang').value = it.ruangDistribusi || it.ruangAsli;
-      document.getElementById('f_verif').value = it.verifikator || localStorage.getItem('lastVerif') || '';
-      document.getElementById('f_catatan').value = it.catatan || '';
-      document.getElementById('dupWarn').classList.toggle('hidden', it.status !== 'V');
-      const b = document.getElementById('statusBadge');
-      b.className = 'badge ' + (it.status === 'V' ? 'badge-v' : (it.status === 'K' ? 'badge-k' : 'badge-none'));
-      b.textContent = it.status === 'V' ? 'SUDAH HADIR (V)' : (it.status === 'K' ? 'KASUS KHUSUS (K)' : 'BELUM HADIR');
-    }
+    function handleSubmit() {
+      if (!currentPeserta) return;
 
-    function simpan(st) {
-      const v = document.getElementById('f_verif').value.trim();
-      if (v) localStorage.setItem('lastVerif', v);
-      const item = {
-        rowIndex: document.getElementById('f_row').value,
-        kodeAntrean: document.getElementById('f_kode').value,
-        no: document.getElementById('f_no').value,
-        noSk: document.getElementById('f_nosk').value,
-        namaSiswa: document.getElementById('f_nama').value,
-        nik: document.getElementById('f_nik').value,
-        nisn: document.getElementById('f_nisn').value,
-        namaSekolah: document.getElementById('f_sekolah').value,
-        jenjang: document.getElementById('f_jenjang').value,
-        statusSekolah: document.getElementById('f_status_skl').value,
-        noVa: document.getElementById('f_va').value,
-        ruangDistribusi: document.getElementById('f_ruang').value,
-        verifikator: v,
-        catatan: document.getElementById('f_catatan').value,
-        status: st
-      };
-      // Simpan ke antrean lokal dulu (instan, anti-lemot!)
-      const q = getQueue();
-      q.push(item);
-      setQueue(q);
-      toast('Tersimpan lokal (' + st + '). Mengirim ke server...', true);
-      resetForm();
-      flushQueue();
-    }
-
-    async function flushQueue() {
-      if (flushing) return;
-      const u = getUrl(), t = getTok();
-      const q = getQueue();
-      if (!u || !t || q.length === 0) return;
-      flushing = true;
-      try {
-        await fetch(u, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ token: t, items: q })
-        });
-        setQueue([]);
-      } catch (e) {
-        toast('Jaringan lambat; data aman di antrean lokal.', false);
-      } finally {
-        flushing = false;
+      const verifikator = document.getElementById('verifikatorSelect').value;
+      if (!verifikator) {
+        showAlert('warning', 'Silakan pilih Nama Verifikator Aktif di bagian atas terlebih dahulu.');
+        document.getElementById('verifikatorSelect').focus();
+        return;
       }
-    }
 
-    function resetForm() {
-      document.getElementById('detailBox').classList.add('hidden');
-      document.getElementById('qInput').value = '';
-      document.getElementById('sMsg').textContent = '';
-      document.getElementById('qInput').focus();
-    }
+      const catatan = document.getElementById('catatanInput').value.trim();
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke Master...';
 
-    async function loadRekap() {
-      const u = getUrl(), t = getTok();
-      if (!u || !t) return;
-      try {
-        const res = await fetch(`${u}?action=rekap&token=${encodeURIComponent(t)}`);
-        const r = await res.json();
-        if (!r.ok) return;
-        document.getElementById('st-tot').textContent = r.summary.total;
-        document.getElementById('st-v').textContent = r.summary.hadir;
-        document.getElementById('st-k').textContent = r.summary.kasus;
-        document.getElementById('st-b').textContent = r.summary.belum;
-        document.getElementById('st-nom').textContent = 'Rp' + Number(r.summary.nominalTersalurkan).toLocaleString('id-ID');
-        document.getElementById('rekapBody').innerHTML = r.perRuang.map(x => `<tr><td><strong>${x.ruang}</strong></td><td>${x.total}</td><td style="color:#166534;font-weight:700;">${x.hadir}</td><td style="color:#92400e;font-weight:700;">${x.kasus}</td><td>${x.belum}</td><td>${Number(x.nominal).toLocaleString('id-ID')}</td></tr>`).join('');
-      } catch (e) {}
-    }
+      google.script.run
+        .withSuccessHandler((res) => {
+          btn.disabled = false;
+          btn.textContent = 'Kirim & Verifikasi Berhak Bansos';
 
-    setInterval(flushQueue, 8000);
-    window.onload = () => {
-      updateQueueUI();
-      document.getElementById('qInput').focus();
-    };
+          if (!res.success) {
+            showAlert(res.alreadyVerified ? 'warning' : 'error', res.message);
+            if (res.alreadyVerified) handleSearch();
+            return;
+          }
+
+          showAlert('success', res.message + ' (' + currentPeserta.namaSiswa + ' — ' + res.timestamp + ')');
+          document.getElementById('detailCard').classList.add('hidden');
+          document.getElementById('searchInput').value = '';
+          document.getElementById('searchInput').focus();
+          currentPeserta = null;
+          refreshStatsOnly();
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = false;
+          btn.textContent = 'Kirim & Verifikasi Berhak Bansos';
+          showAlert('error', 'Gagal menyimpan: ' + err.message);
+        })
+        .submitVerifikasi({
+          rowIndex: currentPeserta.rowIndex,
+          no: currentPeserta.no,
+          verifikator: verifikator,
+          catatan: catatan
+        });
+    }
   </script>
 </body>
 </html>
