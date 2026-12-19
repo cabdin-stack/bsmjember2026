@@ -1,3 +1,1203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Beasiswa Prasejahtera</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-fast { animation: spin 0.8s linear infinite; }
+
+    /* Gaya Cetak Undangan Resmi A4 */
+    #printInvitationArea {
+      display: none;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 10mm 16mm 10mm 16mm;
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printInvitationArea {
+        display: block !important;
+        width: 100%;
+        color: #000000;
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 11pt;
+        line-height: 1.38;
+      }
+      .kop-sans {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      .kop-border {
+        border-bottom: 3px solid #000;
+        padding-bottom: 6px;
+        position: relative;
+      }
+      .kop-border::after {
+        content: "";
+        display: block;
+        border-bottom: 1px solid #000;
+        margin-top: 2px;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -5px;
+      }
+      .undangan-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .undangan-table td {
+        vertical-align: top;
+        padding: 1.5px 0;
+      }
+      .box-bawah {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      .box-bawah td, .box-bawah th {
+        border: 1px solid #000;
+        padding: 6px 8px;
+        vertical-align: top;
+      }
+      .box-bawah th {
+        font-weight: normal;
+        text-align: center;
+        font-size: 10.5pt;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col">
+
+  <!-- Header -->
+  <header class="no-print bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Verifikasi Beasiswa Prasejahtera</h1>
+          <p class="text-xs text-indigo-200">Pencocokan Dokumen &amp; Penyaluran Bansos</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs sm:flex sm:items-center">
+          <div class="bg-white/10 border border-white/10 px-3 py-1.5 rounded-lg text-center min-w-[74px]">
+            <div class="text-indigo-200 text-[11px]">Total</div>
+            <div id="statTotal" class="font-bold text-sm sm:text-base">-</div>
+          </div>
+          <div class="bg-emerald-600/90 border border-emerald-400/30 px-3 py-1.5 rounded-lg text-center min-w-[84px]">
+            <div class="text-emerald-100 text-[11px]">Terverifikasi</div>
+            <div id="statVerified" class="font-bold text-sm sm:text-base">-</div>
+          </div>
+          <div class="bg-amber-600/90 border border-amber-400/30 px-3 py-1.5 rounded-lg text-center min-w-[74px]">
+            <div class="text-amber-100 text-[11px]">Belum</div>
+            <div id="statRemaining" class="font-bold text-sm sm:text-base">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px] text-indigo-200">
+          <span>Progres Verifikasi</span>
+          <span id="statPercent" class="font-semibold text-white">0%</span>
+        </div>
+        <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="no-print max-w-3xl w-full mx-auto px-4 mt-5 space-y-4 flex-1">
+
+    <!-- Panel Konfigurasi API (disembunyikan secara default) -->
+    <section id="configPanel" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-amber-950">Pengaturan URL Web App Apps Script</h2>
+        <button type="button" onclick="toggleConfig(false)" class="text-xs font-semibold text-amber-900 hover:underline">Tutup</button>
+      </div>
+      <p class="text-xs text-amber-900">
+        Tempel URL deployment Apps Script yang berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code>. URL disimpan di browser perangkat ini.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+          class="flex-1 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <button type="button" onclick="saveApiUrl()"
+          class="bg-amber-700 hover:bg-amber-800 text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
+          Simpan &amp; Tes
+        </button>
+        <button type="button" onclick="resetApiUrl()"
+          class="border border-amber-400 hover:bg-amber-100 text-amber-950 font-semibold px-3 py-2 rounded-lg text-xs transition">
+          Default
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel PIN Akses (muncul otomatis jika ACCESS_PIN diaktifkan di Code.gs) -->
+    <section id="pinPanel" class="hidden bg-white border border-indigo-200 rounded-xl p-5 shadow-sm space-y-3">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">PIN Akses Verifikator</h2>
+        <p class="text-xs text-slate-600 mt-0.5">Masukkan PIN akses yang diberikan panitia untuk membuka data penerima.</p>
+      </div>
+      <form id="pinForm" class="flex flex-col sm:flex-row gap-2">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off"
+          placeholder="Masukkan PIN akses..."
+          class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button id="btnPinSubmit" type="submit"
+          class="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition">
+          Masuk
+        </button>
+      </form>
+    </section>
+
+    <!-- Panel Utama Verifikator & Pencarian -->
+    <section id="workspacePanel" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+        <div class="flex-1">
+          <label for="verifikatorSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">
+            Nama Verifikator Aktif
+          </label>
+          <select id="verifikatorSelect"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">-- Memuat daftar verifikator... --</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnRefresh" type="button" onclick="loadInitialData()"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 border border-slate-300 hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60 text-slate-700 font-semibold px-3.5 py-2.5 rounded-lg text-xs transition">
+            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="refreshLabel">Refresh Rekap</span>
+          </button>
+          <button id="btnLockPin" type="button" onclick="lockPinSession()" title="Kunci sesi PIN"
+            class="hidden border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold px-3 py-2.5 rounded-lg text-xs transition">
+            Kunci
+          </button>
+        </div>
+      </div>
+
+      <form id="searchForm" class="space-y-1.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <input id="searchInput" type="text" autocomplete="off"
+              placeholder="Ketik No Urut, No_SK, NISN, NIK, atau Nama Siswa..."
+              class="w-full rounded-lg border border-slate-300 pl-3.5 pr-9 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnClearInline" type="button" onclick="clearSearch()" title="Bersihkan (Esc)"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <button id="btnSearch" type="submit"
+            class="bg-indigo-700 hover:bg-indigo-800 active:bg-indigo-900 disabled:opacity-60 text-white font-semibold px-6 py-2.5 rounded-lg transition text-sm">
+            Cari Data
+          </button>
+          <button type="button" onclick="clearSearch()"
+            class="border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold px-4 py-2.5 rounded-lg transition text-sm">
+            Reset
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500">
+          Tips: Tekan <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px] font-mono">Enter</kbd> untuk mencari atau <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px] font-mono">Esc</kbd> untuk reset cepat. Pencarian nama minimal 3 huruf.
+        </p>
+      </form>
+    </section>
+
+    <!-- Notifikasi Alert -->
+    <div id="alertBox" role="alert" class="hidden rounded-xl p-4 text-sm font-medium border flex items-start gap-2.5">
+      <span id="alertText" class="flex-1"></span>
+      <button type="button" onclick="hideAlert()" class="text-current opacity-60 hover:opacity-100 text-xs font-bold px-1" aria-label="Tutup">✕</button>
+    </div>
+
+    <!-- Hasil Pencarian Ganda -->
+    <section id="multipleResults" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="multipleTitle" class="text-sm font-bold text-slate-700">Ditemukan lebih dari 1 data, pilih peserta yang sesuai:</h2>
+      </div>
+      <div id="multipleList" class="divide-y divide-slate-100"></div>
+    </section>
+
+    <!-- Kartu Detail Peserta -->
+    <section id="detailCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div id="statusBanner" class="px-4 py-3 text-sm font-bold flex flex-wrap items-center justify-between gap-2 text-white">
+        <span id="statusBannerText">STATUS</span>
+        <span id="ruangBadge" class="bg-white/20 px-2.5 py-0.5 rounded-md text-xs font-semibold">RUANG</span>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <div class="text-xs text-slate-500 uppercase font-semibold tracking-wide">Nama Siswa</div>
+          <div id="dNama" class="text-2xl font-bold text-slate-900 tracking-tight mt-0.5">-</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3">
+            <div class="text-xs text-slate-500">Nomor Urut / No_SK</div>
+            <div class="font-bold text-slate-800 mt-0.5"><span id="dNo">-</span> / <span id="dNoSk">-</span></div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">NISN</div>
+              <div id="dNisn" class="text-lg font-bold text-slate-900 mt-0.5 font-mono tracking-wide break-all">-</div>
+            </div>
+            <button type="button" onclick="copyField('dNisn', this)"
+              class="shrink-0 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-50 px-2 py-1 rounded border border-indigo-200 transition">
+              Salin
+            </button>
+          </div>
+
+          <div class="bg-amber-50/80 border border-amber-200 rounded-lg p-3.5 sm:col-span-2 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-amber-900 uppercase tracking-wide">NIK (Cocokkan dengan KTP / KK)</div>
+              <div id="dNik" class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1 font-mono tracking-wider break-all leading-tight">-</div>
+            </div>
+            <button type="button" onclick="copyField('dNik', this)"
+              class="shrink-0 text-xs font-semibold text-indigo-700 bg-white hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 transition">
+              Salin
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 sm:col-span-2 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">No Virtual Account</div>
+              <div id="dVa" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5 font-mono tracking-wide break-all">-</div>
+            </div>
+            <button type="button" onclick="copyField('dVa', this)"
+              class="shrink-0 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-50 px-2 py-1 rounded border border-indigo-200 transition">
+              Salin
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 sm:col-span-2">
+            <div class="text-xs text-slate-500">Asal Sekolah</div>
+            <div id="dSekolah" class="font-bold text-slate-800 mt-0.5">-</div>
+            <div class="text-xs text-slate-600 mt-0.5">
+              Jenjang: <span id="dBentuk" class="font-semibold">-</span> &bull;
+              Status: <span id="dStatusSekolah" class="font-semibold">-</span>
+            </div>
+          </div>
+
+          <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-3 sm:col-span-2 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-indigo-700 font-semibold">Nominal Bantuan</div>
+              <div id="dNominal" class="text-xl font-bold text-indigo-950 mt-0.5">Rp1.000.000</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-indigo-700 font-semibold">Ruang Verifikasi</div>
+              <div id="dRuang" class="text-lg font-bold text-indigo-950 mt-0.5">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Revisi Nama & Cetak Undangan (Jika Nama Master != KK) -->
+        <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-sky-950 uppercase tracking-wide">
+                Revisi Nama Undangan (Jika Tidak Sesuai KK)
+              </div>
+              <div class="text-[11px] text-sky-800">
+                Ubah nama sesuai KK lalu cetak ulang undangan resmi format A4.
+              </div>
+            </div>
+            <button type="button" id="btnToggleRevisi" onclick="toggleRevisiPanel()"
+              class="inline-flex items-center gap-1.5 bg-white hover:bg-sky-100 text-sky-900 border border-sky-300 font-semibold text-xs px-3 py-1.5 rounded-lg transition">
+              <span>Buka Form Revisi</span>
+            </button>
+          </div>
+
+          <div id="revisiPanelBody" class="hidden space-y-2.5 pt-2 border-t border-sky-200">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div class="flex-1">
+                <label for="revisiNamaInput" class="block text-xs font-semibold text-sky-950 mb-1">
+                  Nama Siswa Sesuai KK (Untuk Dicetak di Undangan)
+                </label>
+                <input id="revisiNamaInput" type="text" autocomplete="off"
+                  placeholder="Ketik nama lengkap sesuai KK..."
+                  class="w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-sm font-bold uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="revisiStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                Sama dengan master
+              </span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="resetRevisiNama()"
+                  class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline px-2 py-1">
+                  Reset Nama Master
+                </button>
+                <button type="button" onclick="printUndangan()"
+                  class="inline-flex items-center gap-1.5 bg-sky-700 hover:bg-sky-800 active:bg-sky-900 text-white font-semibold text-xs px-4 py-2 rounded-lg shadow-sm transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+                  </svg>
+                  Cetak / Simpan PDF Undangan
+                </button>
+              </div>
+            </div>
+            <p class="text-[11px] text-sky-800">
+              Pada jendela cetak: pilih <strong>Printer</strong> untuk langsung cetak, atau pilih <strong>Simpan sebagai PDF (Save as PDF)</strong> dengan ukuran kertas <strong>A4</strong> (nonaktifkan opsi <em>Header &amp; Footer</em> browser).
+            </p>
+          </div>
+        </div>
+
+        <!-- Info Sudah Terverifikasi (Hijau konsisten) -->
+        <div id="verifiedInfoBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-lg p-3.5 text-sm text-emerald-900 space-y-1">
+          <div class="font-semibold">
+            Sudah diverifikasi oleh <span id="vName" class="underline">-</span> pada <span id="vTime">-</span>.
+          </div>
+          <div id="vNoteWrap" class="hidden text-xs text-emerald-800">Catatan: <span id="vNote"></span></div>
+        </div>
+
+        <!-- Area Aksi Verifikasi -->
+        <div id="verifyActionArea" class="space-y-4 pt-3 border-t border-slate-100">
+          <!-- Pilihan Jenis Pengambil -->
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-slate-600 uppercase tracking-wide">
+              1. Pilih Jenis Pengambil Bantuan
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Jenis Pengambil">
+              <button type="button" data-pickup="siswa" onclick="selectPickupType('siswa')"
+                class="pickup-btn text-left p-2.5 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition">
+                <div class="text-xs font-bold text-slate-900">A. Siswa Langsung</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Diambil oleh peserta didik</div>
+              </button>
+              <button type="button" data-pickup="ortu_slb" onclick="selectPickupType('ortu_slb')"
+                class="pickup-btn text-left p-2.5 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition">
+                <div class="text-xs font-bold text-slate-900">B. Orang Tua</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Khusus jenjang SLB</div>
+              </button>
+              <button type="button" data-pickup="guru" onclick="selectPickupType('guru')"
+                class="pickup-btn text-left p-2.5 rounded-lg border-2 border-slate-200 hover:border-indigo-300 transition">
+                <div class="text-xs font-bold text-slate-900">C. Guru Pendamping</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Dengan Surat Kuasa</div>
+              </button>
+            </div>
+            <div id="slbWarning" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2">
+              Perhatian: Opsi <strong>B. Orang Tua</strong> dikhususkan untuk jenjang <strong>SLB</strong> (jenjang siswa ini: <span id="slbWarningJenjang" class="font-bold">-</span>). Pastikan sesuai ketentuan panitia.
+            </div>
+          </div>
+
+          <!-- Checklist Kelengkapan Dokumen -->
+          <div id="docChecklistBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">
+                2. Checklist Kelengkapan Dokumen (<span id="docCheckCount">0/0</span>)
+              </div>
+              <button type="button" id="btnCheckAllDocs" onclick="toggleAllDocs()"
+                class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 hover:underline">
+                Centang Semua
+              </button>
+            </div>
+            <div id="docChecklistItems" class="space-y-2"></div>
+          </div>
+
+          <!-- Catatan Tambahan -->
+          <div>
+            <label for="catatanInput" class="block text-xs font-semibold text-slate-600 mb-1">
+              Catatan Verifikasi Tambahan (Opsional)
+            </label>
+            <input id="catatanInput" type="text" placeholder="Contoh: Nama pengambil / keterangan tambahan..."
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <button id="btnSubmit" type="button" onclick="handleSubmit()" disabled
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-base">
+            Kirim &amp; Verifikasi Berhak Bansos
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print max-w-3xl w-full mx-auto px-4 py-6 mt-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <span>Sistem Verifikasi Beasiswa Prasejahtera</span>
+    <button type="button" onclick="toggleConfig()" class="text-slate-400 hover:text-indigo-700 underline transition">
+      Pengaturan API Apps Script
+    </button>
+  </footer>
+
+  <!-- Area Cetak Undangan Resmi A4 (Hanya muncul saat print) -->
+  <section id="printInvitationArea" aria-hidden="true">
+    <div style="text-align: right; font-weight: bold; font-size: 11pt; margin-bottom: 2px;" id="pTopNo">-</div>
+
+    <!-- Kop Surat -->
+    <div class="kop-border kop-sans" style="display: flex; align-items: center; gap: 12px;">
+      <div style="width: 68px; flex-shrink: 0; text-align: center;">
+        <img src="./logo-jatim.png" alt="Logo Jawa Timur" style="width: 64px; height: auto; display: inline-block;" onerror="this.style.display='none'" />
+      </div>
+      <div style="flex: 1; text-align: center; line-height: 1.25;">
+        <div style="font-size: 13pt; font-weight: 500;">PEMERINTAH PROVINSI JAWA TIMUR</div>
+        <div style="font-size: 13pt; font-weight: 500;">DINAS PENDIDIKAN</div>
+        <div style="font-size: 14pt; font-weight: 700;">CABANG DINAS PENDIDIKAN WILAYAH JEMBER</div>
+        <div style="font-size: 9.5pt; margin-top: 2px;">Jalan Kalimantan Nomor 42, Jember, Jawa Timur 68121</div>
+        <div style="font-size: 9.5px; font-size: 9.5pt;">Telepon (0331) 4355870, Pos-el cabangdispendikjember@yahoo.com</div>
+      </div>
+      <div style="width: 24px; flex-shrink: 0;"></div>
+    </div>
+
+    <!-- Tanggal Surat -->
+    <div style="text-align: right; margin-top: 14px; margin-bottom: 6px;">
+      Jember, 17 Desember 2026
+    </div>
+
+    <!-- Header Surat -->
+    <table class="undangan-table" style="margin-bottom: 12px;">
+      <tr>
+        <td style="width: 82px;">Nomor</td>
+        <td style="width: 14px;">:</td>
+        <td>400.3/1339/101.6.5/2026</td>
+      </tr>
+      <tr>
+        <td>Sifat</td>
+        <td>:</td>
+        <td>Penting</td>
+      </tr>
+      <tr>
+        <td>Lampiran</td>
+        <td>:</td>
+        <td>-</td>
+      </tr>
+      <tr>
+        <td>Perihal</td>
+        <td>:</td>
+        <td>
+          Undangan Pengambilan Dana Bantuan Biaya Pendidikan<br />
+          Peserta Didik Prasejahtera Tahap 2 Tahun 2026
+        </td>
+      </tr>
+    </table>
+
+    <!-- Tujuan -->
+    <table class="undangan-table" style="margin-bottom: 12px;">
+      <tr>
+        <td style="width: 36px;">Yth.</td>
+        <td style="font-weight: 600;" id="pNamaSiswa">-</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>Siswa <span id="pNamaSekolah">-</span></td>
+      </tr>
+    </table>
+
+    <!-- Paragraf Isi -->
+    <p style="text-align: justify; text-indent: 36px; margin: 0 0 6px 0;">
+      Berdasarkan Peraturan Gubernur Jawa Timur Nomor 25 Tahun 2025 tentang Pemberian
+      Bantuan Biaya Pendidikan dan/atau Beasiswa kepada Peserta Didik Pendidikan Menengah dan
+      Pendidikan Khusus, serta Mahasiswa, dan Surat Keputusan Gubernur Jawa Timur Nomor
+      100.3.3.1/567/013/2026 tentang Penetapan Peserta Didik Penerima Bantuan Biaya Pendidikan
+      Prasejahtera Jenjang Pendidikan Menengah dan Pendidikan Khusus Di Provinsi Jawa Timur Tahap 2
+      Tahun 2026. Maka Peserta Didik tersebut berhak memperoleh Bantuan senilai <span id="pNominalTeks">Rp. 1.000.000,00 (Satu Juta Rupiah)</span> untuk 1 tahun ajaran.
+    </p>
+    <p style="text-align: justify; text-indent: 36px; margin: 0 0 8px 0;">
+      Sehubungan dengan hal tersebut, bersama ini diharapkan kehadirannya pada:
+    </p>
+
+    <!-- Detail Pelaksanaan -->
+    <table class="undangan-table" style="margin-bottom: 10px;">
+      <tr>
+        <td style="width: 118px;">Hari, Tanggal</td>
+        <td style="width: 14px;">:</td>
+        <td>Minggu, 20 Desember 2026</td>
+      </tr>
+      <tr>
+        <td>Pukul</td>
+        <td>:</td>
+        <td>08.30 WIB s.d. selesai</td>
+      </tr>
+      <tr>
+        <td>Tempat</td>
+        <td>:</td>
+        <td>
+          <span id="pRuang">-</span><br />
+          SMKN 2 JEMBER<br />
+          Jl. Tawang Mangu No. 59, Kec. Sumbersari, Kab. Jember
+        </td>
+      </tr>
+      <tr>
+        <td>Persyaratan</td>
+        <td>:</td>
+        <td>
+          1. Membawa undangan ini (asli)<br />
+          2. Membawa kartu pelajar<br />
+          3. Membawa KTP/ Kartu Keluarga (KK)
+        </td>
+      </tr>
+      <tr>
+        <td>Catatan</td>
+        <td>:</td>
+        <td style="text-align: justify;">
+          Penyaluran Bantuan Biaya Pendidikan Peserta Didik Prasejahtera
+          diberikan secara tunai tanpa ada potongan apapun dan oleh pihak manapun.
+        </td>
+      </tr>
+    </table>
+
+    <p style="text-indent: 36px; margin: 8px 0 12px 0;">
+      Demikian atas perhatian dan kehadirannya disampaikan terima kasih.
+    </p>
+
+    <!-- Blok Tanda Tangan -->
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+      <div style="width: 260px; text-align: left; line-height: 1.3;">
+        <div>Kepala Cabang Dinas Pendidikan</div>
+        <div>Wilayah Jember</div>
+        <div style="height: 82px; display: flex; align-items: center; margin: 4px 0;">
+          <img src="./qr-tte.png" alt="QR TTE" style="width: 78px; height: 78px; object-fit: contain;" onerror="this.style.display='none'" />
+        </div>
+        <div style="text-decoration: underline;">IWAN TRIYONO, S.H. , M.M.</div>
+        <div>IV/a – Pembina</div>
+        <div>NIP 197506201995031001</div>
+      </div>
+    </div>
+
+    <!-- Tabel Verifikasi & VA -->
+    <table class="box-bawah">
+      <tr>
+        <th style="width: 31%;">Verifikasi Cabang Dinas</th>
+        <th style="width: 33%;">Bukti Pengambilan Bank Jatim</th>
+        <td rowspan="2" style="width: 36%; padding: 6px 10px;">
+          <div style="font-size: 10.5pt;">Nomor Urut: <strong style="font-size: 11.5pt;" id="pNoSk">-</strong></div>
+          <div style="font-size: 10.5pt; margin-top: 8px;">Nomor Virtual Account</div>
+          <div style="font-weight: bold; font-size: 11.5pt; margin-top: 6px; letter-spacing: 0.3px;" id="pNoVa">-</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="height: 62px; vertical-align: bottom; text-align: center; padding-bottom: 8px;">
+          _____________________
+        </td>
+        <td style="height: 62px; vertical-align: bottom; text-align: center; padding-bottom: 8px;">
+          _____________________
+        </td>
+      </tr>
+    </table>
+
+    <!-- Footer BSrE -->
+    <div class="kop-sans" style="text-align: center; font-size: 8pt; margin-top: 8px; line-height: 1.35;">
+      Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik<br />
+      yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).
+    </div>
+  </section>
+
+  <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyb0LdL2_NM8sBRaM82f4Q6_Wxhv24RxNiSFAsjGASfRX-cicRDP8P5QY-OsgQZjCMY/exec';
+    const STORAGE_API_KEY = 'bsm_verifikasi_api_url';
+    const STORAGE_VERIFIKATOR_KEY = 'selectedVerifikator';
+    const SESSION_PIN_KEY = 'bsm_verifikasi_pin';
+
+    let currentPeserta = null;
+    let isPinEnabled = false;
+    let selectedPickupType = 'siswa';
+    let currentStats = { total: 0, verified: 0, remaining: 0 };
+
+    const PICKUP_RULES = {
+      siswa: {
+        label: 'Siswa Langsung',
+        docs: [
+          'Undangan dari peserta didik',
+          'Fotokopi Kartu Pelajar / Surat Keterangan Peserta Didik Aktif (1 rangkap)',
+          'Fotokopi KTP / KK Peserta Didik (1 rangkap)',
+          'Menunjukkan: KTP / KK Asli / Kartu Pelajar / Surat Keterangan Peserta Didik Aktif Asli'
+        ]
+      },
+      ortu_slb: {
+        label: 'Orang Tua (Khusus SLB)',
+        docs: [
+          'Undangan dari peserta didik',
+          'Fotokopi Kartu Pelajar / Surat Keterangan Peserta Didik Aktif (1 rangkap)',
+          'Fotokopi KTP / KK Peserta Didik (1 rangkap)',
+          'Fotokopi KTP Pengambil (1 rangkap)',
+          'Menunjukkan: KTP Pengambil dan KK Asli yang menunjukkan masih dalam 1 KK'
+        ]
+      },
+      guru: {
+        label: 'Guru Pendamping',
+        docs: [
+          'Undangan dari peserta didik',
+          'Fotokopi Kartu Pelajar / Surat Keterangan Peserta Didik Aktif (1 rangkap)',
+          'Fotokopi KTP / KK Peserta Didik (1 rangkap)',
+          'Fotokopi KTP Pengambil (1 rangkap)',
+          'Surat Kuasa Pengambilan Biaya Bantuan Siswa Prasejahtera',
+          'Menunjukkan: KTP Pengambil'
+        ]
+      }
+    };
+
+    function selectPickupType(type) {
+      if (!PICKUP_RULES[type]) return;
+      selectedPickupType = type;
+
+      document.querySelectorAll('.pickup-btn').forEach((btn) => {
+        const active = btn.dataset.pickup === type;
+        btn.classList.toggle('border-indigo-600', active);
+        btn.classList.toggle('bg-indigo-50', active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      // Peringatan otomatis jika memilih Orang Tua (Khusus SLB) untuk non-SLB
+      const slbWarn = document.getElementById('slbWarning');
+      const jenjang = currentPeserta ? String(currentPeserta.bentukPendidikan || '').trim() : '';
+      const isSlb = jenjang.toUpperCase().includes('SLB');
+      if (type === 'ortu_slb' && currentPeserta && !isSlb) {
+        document.getElementById('slbWarningJenjang').textContent = jenjang || '-';
+        slbWarn.classList.remove('hidden');
+      } else {
+        slbWarn.classList.add('hidden');
+      }
+
+      renderDocChecklist();
+    }
+
+    function renderDocChecklist() {
+      const rule = PICKUP_RULES[selectedPickupType];
+      const container = document.getElementById('docChecklistItems');
+      container.innerHTML = '';
+
+      rule.docs.forEach((docText, idx) => {
+        const label = document.createElement('label');
+        label.className = 'flex items-start gap-2.5 p-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-300 cursor-pointer select-none transition';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'doc-check mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500';
+        cb.dataset.index = String(idx);
+        cb.addEventListener('change', updateDocChecklistState);
+
+        const span = document.createElement('span');
+        span.className = 'text-xs text-slate-700 leading-snug';
+        if (docText.startsWith('Menunjukkan:')) {
+          const strong = document.createElement('strong');
+          strong.className = 'text-indigo-900';
+          strong.textContent = 'Menunjukkan: ';
+          span.appendChild(strong);
+          span.appendChild(document.createTextNode(docText.replace(/^Menunjukkan:\s*/, '')));
+        } else {
+          span.textContent = docText;
+        }
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+
+      updateDocChecklistState();
+    }
+
+    function updateDocChecklistState() {
+      const checks = Array.from(document.querySelectorAll('#docChecklistItems .doc-check'));
+      const total = checks.length;
+      const checkedCount = checks.filter((c) => c.checked).length;
+      const allChecked = total > 0 && checkedCount === total;
+
+      document.getElementById('docCheckCount').textContent = `${checkedCount}/${total}`;
+      document.getElementById('btnCheckAllDocs').textContent = allChecked ? 'Batal Semua' : 'Centang Semua';
+      document.getElementById('btnSubmit').disabled = !allChecked;
+    }
+
+    function toggleAllDocs() {
+      const checks = Array.from(document.querySelectorAll('#docChecklistItems .doc-check'));
+      const allChecked = checks.length > 0 && checks.every((c) => c.checked);
+      checks.forEach((c) => { c.checked = !allChecked; });
+      updateDocChecklistState();
+    }
+
+    function getApiUrl() {
+      const saved = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
+      return saved || DEFAULT_API_URL.trim();
+    }
+
+    function getPin() {
+      return (sessionStorage.getItem(SESSION_PIN_KEY) || '').trim();
+    }
+
+    function setPin(val) {
+      if (val) {
+        sessionStorage.setItem(SESSION_PIN_KEY, val.trim());
+      } else {
+        sessionStorage.removeItem(SESSION_PIN_KEY);
+      }
+    }
+
+    function buildGetUrl(params) {
+      const url = new URL(getApiUrl());
+      Object.keys(params).forEach((k) => {
+        if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+          url.searchParams.set(k, params[k]);
+        }
+      });
+      const pin = getPin();
+      if (pin) url.searchParams.set('pin', pin);
+      return url.toString();
+    }
+
+    function toggleConfig(forceState) {
+      const panel = document.getElementById('configPanel');
+      const show = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      if (show) {
+        document.getElementById('apiUrlInput').value = getApiUrl();
+        panel.classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function saveApiUrl() {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val || !val.includes('/exec')) {
+        showAlert('warning', 'Masukkan URL Web App Apps Script yang valid (berakhiran /exec).');
+        return;
+      }
+      localStorage.setItem(STORAGE_API_KEY, val);
+      toggleConfig(false);
+      showAlert('success', 'API URL tersimpan. Menguji koneksi...');
+      loadInitialData();
+    }
+
+    function resetApiUrl() {
+      localStorage.removeItem(STORAGE_API_KEY);
+      document.getElementById('apiUrlInput').value = DEFAULT_API_URL;
+      toggleConfig(false);
+      showAlert('success', 'API URL dikembalikan ke default. Menguji koneksi...');
+      loadInitialData();
+    }
+
+    function showPinGate(message) {
+      document.getElementById('pinPanel').classList.remove('hidden');
+      document.getElementById('workspacePanel').classList.add('hidden');
+      document.getElementById('detailCard').classList.add('hidden');
+      document.getElementById('multipleResults').classList.add('hidden');
+      if (message) showAlert('warning', message);
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinInput').focus();
+    }
+
+    function hidePinGate() {
+      document.getElementById('pinPanel').classList.add('hidden');
+      document.getElementById('workspacePanel').classList.remove('hidden');
+    }
+
+    function lockPinSession() {
+      setPin('');
+      currentPeserta = null;
+      showPinGate('Sesi telah dikunci. Masukkan PIN akses untuk melanjutkan.');
+    }
+
+    function setRefreshLoading(loading) {
+      const btn = document.getElementById('btnRefresh');
+      const icon = document.getElementById('refreshIcon');
+      const label = document.getElementById('refreshLabel');
+      btn.disabled = loading;
+      if (loading) {
+        icon.classList.add('animate-spin-fast');
+        label.textContent = 'Memuat...';
+      } else {
+        icon.classList.remove('animate-spin-fast');
+        label.textContent = 'Refresh Rekap';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('searchInput');
+      const clearInlineBtn = document.getElementById('btnClearInline');
+
+      document.getElementById('searchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSearch();
+      });
+
+      document.getElementById('pinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pinVal = document.getElementById('pinInput').value.trim();
+        if (!pinVal) {
+          showAlert('warning', 'Masukkan PIN akses terlebih dahulu.');
+          return;
+        }
+        setPin(pinVal);
+        hideAlert();
+        loadInitialData();
+      });
+
+      document.getElementById('verifikatorSelect').addEventListener('change', (e) => {
+        localStorage.setItem(STORAGE_VERIFIKATOR_KEY, e.target.value);
+      });
+
+      searchInput.addEventListener('input', () => {
+        clearInlineBtn.classList.toggle('hidden', searchInput.value.length === 0);
+      });
+
+      document.getElementById('revisiNamaInput').addEventListener('input', (e) => {
+        const pos = e.target.selectionStart;
+        e.target.value = e.target.value.toUpperCase();
+        if (pos !== null) e.target.setSelectionRange(pos, pos);
+        updateRevisiStatus();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          clearSearch();
+        }
+      });
+
+      if (!getApiUrl()) {
+        toggleConfig(true);
+        showAlert('warning', 'URL API Apps Script belum diatur. Tempelkan URL /exec Anda pada panel pengaturan di atas.');
+        return;
+      }
+      loadInitialData();
+    });
+
+    async function loadInitialData() {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        toggleConfig(true);
+        return;
+      }
+
+      setRefreshLoading(true);
+      try {
+        const response = await fetch(buildGetUrl({ action: 'init' }));
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const res = await response.json();
+
+        if (res.pinRequired) {
+          setPin('');
+          showPinGate(res.error || 'Masukkan PIN akses verifikator.');
+          return;
+        }
+
+        if (res.error) {
+          showAlert('error', res.error);
+          return;
+        }
+
+        hidePinGate();
+        isPinEnabled = Boolean(res.pinEnabled);
+        document.getElementById('btnLockPin').classList.toggle('hidden', !isPinEnabled);
+
+        const sel = document.getElementById('verifikatorSelect');
+        const currentSelected = sel.value || localStorage.getItem(STORAGE_VERIFIKATOR_KEY) || '';
+        sel.innerHTML = '';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Pilih Nama Verifikator --';
+        sel.appendChild(defaultOpt);
+
+        (res.verifikators || []).forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+
+        if (currentSelected && (res.verifikators || []).includes(currentSelected)) {
+          sel.value = currentSelected;
+        }
+
+        updateStats(res.stats);
+        document.getElementById('searchInput').focus();
+      } catch (err) {
+        showAlert('error', 'Gagal terhubung ke Apps Script. Cek kembali URL /exec di Pengaturan API di bawah. Detail: ' + err.message);
+      } finally {
+        setRefreshLoading(false);
+      }
+    }
+
+    function updateStats(stats) {
+      if (!stats) return;
+      const total = Number(stats.total) || 0;
+      const verified = Number(stats.verified) || 0;
+      const remaining = Number(stats.remaining) || 0;
+      const percent = total > 0 ? Math.round((verified / total) * 100) : 0;
+      currentStats = { total, verified, remaining };
+
+      document.getElementById('statTotal').textContent = total.toLocaleString('id-ID');
+      document.getElementById('statVerified').textContent = verified.toLocaleString('id-ID');
+      document.getElementById('statRemaining').textContent = remaining.toLocaleString('id-ID');
+      document.getElementById('statPercent').textContent = percent + '%';
+      document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('btnClearInline').classList.add('hidden');
+      document.getElementById('detailCard').classList.add('hidden');
+      document.getElementById('multipleResults').classList.add('hidden');
+      hideAlert();
+      currentPeserta = null;
+      if (!document.getElementById('workspacePanel').classList.contains('hidden')) {
+        input.focus();
+      }
+    }
+
+    function showAlert(type, message) {
+      const box = document.getElementById('alertBox');
+      box.classList.remove(
+        'hidden',
+        'bg-red-50', 'border-red-200', 'text-red-800',
+        'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+        'bg-amber-50', 'border-amber-200', 'text-amber-800'
+      );
+      if (type === 'error') {
+        box.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+      } else if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      } else {
+        box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+      }
+      document.getElementById('alertText').textContent = message;
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').classList.add('hidden');
+    }
+
+    function formatRupiah(val) {
+      const num = Number(String(val || '').replace(/[^0-9]/g, ''));
+      if (!num) return val || '-';
+      return 'Rp' + num.toLocaleString('id-ID');
+    }
+
+    async function copyField(elementId, btnEl) {
+      const text = (document.getElementById(elementId).textContent || '').trim();
+      if (!text || text === '-') return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btnEl.textContent;
+        btnEl.textContent = 'Tersalin';
+        btnEl.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+        setTimeout(() => {
+          btnEl.textContent = orig;
+          btnEl.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+        }, 1200);
+      } catch (e) {
+        // Abaikan jika browser membatasi clipboard API
+      }
+    }
+
+    async function handleSearch() {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        toggleConfig(true);
+        return;
+      }
+
+      const query = document.getElementById('searchInput').value.trim();
+      hideAlert();
+      document.getElementById('detailCard').classList.add('hidden');
+      document.getElementById('multipleResults').classList.add('hidden');
+
+      if (!query) {
+        showAlert('warning', 'Masukkan No Urut, No_SK, NISN, NIK, atau Nama Siswa terlebih dahulu.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSearch');
+      btn.disabled = true;
+      btn.textContent = 'Mencari...';
+
+      try {
+        const response = await fetch(buildGetUrl({ action: 'search', q: query }));
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const res = await response.json();
+
+        if (res.pinRequired) {
+          setPin('');
+          showPinGate(res.error || 'Sesi PIN berakhir. Masukkan PIN kembali.');
+          return;
+        }
+
+        if (!res.found) {
+          showAlert('error', res.message || 'Data tidak ditemukan.');
+          return;
+        }
+
+        if (res.results.length === 1) {
+          renderDetail(res.results[0]);
+        } else {
+          renderMultiple(res.results, res.totalMatches, res.truncated);
+        }
+      } catch (err) {
+        showAlert('error', 'Terjadi kesalahan pencarian: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Cari Data';
+      }
+    }
+
+    function renderMultiple(list, totalMatches, truncated) {
+      const wrap = document.getElementById('multipleResults');
+      const title = document.getElementById('multipleTitle');
+      const container = document.getElementById('multipleList');
+      container.innerHTML = '';
+
+      if (truncated && totalMatches) {
+        title.textContent = `Menampilkan ${list.length} dari ${totalMatches} data cocok. Ketik lebih spesifik jika perlu:`;
+      } else {
+        title.textContent = `Ditemukan ${list.length} data, pilih peserta yang sesuai:`;
+      }
+
+      list.forEach((item) => {
+        const isVerified = item.statusVerifikasi === 'TERVERIFIKASI';
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full text-left py-3 px-2.5 hover:bg-slate-50 rounded-lg flex items-center justify-between gap-3 transition';
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'min-w-0';
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'font-bold text-slate-900 text-sm truncate';
+        nameDiv.textContent = item.namaSiswa || '-';
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'text-xs text-slate-500 truncate mt-0.5';
+        metaDiv.textContent = `No: ${item.no || '-'} | NISN: ${item.nisn || '-'} | ${item.namaSekolah || '-'}`;
+
+        infoDiv.appendChild(nameDiv);
+        infoDiv.appendChild(metaDiv);
+
+        const badge = document.createElement('span');
+        badge.className = 'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-md ' +
+          (isVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+        badge.textContent = isVerified ? 'Terverifikasi' : 'Pilih';
+
+        row.appendChild(infoDiv);
+        row.appendChild(badge);
+
+        row.addEventListener('click', () => {
+          wrap.classList.add('hidden');
+          renderDetail(item);
+        });
+        container.appendChild(row);
+      });
+
+      wrap.classList.remove('hidden');
+    }
+
+    function renderDetail(p) {
+      currentPeserta = p;
+      const isVerified = p.statusVerifikasi === 'TERVERIFIKASI';
+
+      // Warna konsisten dengan header: Hijau = Sudah Terverifikasi, Amber = Belum Terverifikasi
+      const banner = document.getElementById('statusBanner');
+      banner.className = 'px-4 py-3 text-sm font-bold flex flex-wrap items-center justify-between gap-2 text-white ' +
+        (isVerified ? 'bg-emerald-600' : 'bg-amber-600');
+      document.getElementById('statusBannerText').textContent = isVerified
+        ? '✓ SUDAH TERVERIFIKASI'
+        : 'BELUM TERVERIFIKASI — SILAKAN COCOKKAN DOKUMEN';
+      document.getElementById('ruangBadge').textContent = 'RUANG: ' + (p.ruang || '-');
+
+      document.getElementById('dNama').textContent = p.namaSiswa || '-';
+      document.getElementById('dNo').textContent = p.no || '-';
+      document.getElementById('dNoSk').textContent = p.noSk || '-';
+      document.getElementById('dNisn').textContent = p.nisn || '-';
+      document.getElementById('dNik').textContent = p.nik || '-';
+      document.getElementById('dVa').textContent = p.noVa || '-';
+      document.getElementById('dSekolah').textContent = p.namaSekolah || '-';
+      document.getElementById('dBentuk').textContent = p.bentukPendidikan || '-';
+      document.getElementById('dStatusSekolah').textContent = p.statusSekolah || '-';
+      document.getElementById('dNominal').textContent = formatRupiah(p.nominal);
+      document.getElementById('dRuang').textContent = p.ruang || '-';
+
+      const infoBox = document.getElementById('verifiedInfoBox');
+      const actionArea = document.getElementById('verifyActionArea');
+      document.getElementById('catatanInput').value = '';
+
+      // Reset panel revisi nama undangan
+      document.getElementById('revisiNamaInput').value = (p.namaSiswa || '').toUpperCase();
+      document.getElementById('revisiPanelBody').classList.add('hidden');
+      document.getElementById('btnToggleRevisi').textContent = 'Buka Form Revisi';
+      updateRevisiStatus();
+
+      if (isVerified) {
+        document.getElementById('vName').textContent = p.verifikator || '-';
+        document.getElementById('vTime').textContent = p.waktuVerifikasi || '-';
+        if (p.catatan) {
+          document.getElementById('vNote').textContent = p.catatan;
+          document.getElementById('vNoteWrap').classList.remove('hidden');
+        } else {
+          document.getElementById('vNoteWrap').classList.add('hidden');
+        }
+        infoBox.classList.remove('hidden');
+        actionArea.classList.add('hidden');
+      } else {
+        infoBox.classList.add('hidden');
+        actionArea.classList.remove('hidden');
+        const isSlb = String(p.bentukPendidikan || '').toUpperCase().includes('SLB');
+        selectPickupType(isSlb ? 'ortu_slb' : 'siswa');
+      }
+
+      const card = document.getElementById('detailCard');
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleRevisiPanel() {
+      const body = document.getElementById('revisiPanelBody');
+      const btn = document.getElementById('btnToggleRevisi');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      btn.textContent = isHidden ? 'Tutup Form Revisi' : 'Buka Form Revisi';
+      if (isHidden) {
+        document.getElementById('revisiNamaInput').focus();
+      }
+    }
+
+    function resetRevisiNama() {
+      if (!currentPeserta) return;
+      document.getElementById('revisiNamaInput').value = (currentPeserta.namaSiswa || '').toUpperCase();
+      updateRevisiStatus();
+    }
+
+    function getRevisedName() {
+      const val = (document.getElementById('revisiNamaInput').value || '').trim().toUpperCase();
+      return val || (currentPeserta ? String(currentPeserta.namaSiswa || '').trim().toUpperCase() : '');
+    }
+
+    function isNameRevised() {
+      if (!currentPeserta) return false;
+      const orig = String(currentPeserta.namaSiswa || '').trim().toUpperCase();
+      const revised = getRevisedName();
+      return Boolean(revised && orig && revised !== orig);
+    }
+
+    function updateRevisiStatus() {
+      const badge = document.getElementById('revisiStatusBadge');
+      if (isNameRevised()) {
+        badge.textContent = 'Nama diubah dari master (akan dicatat saat verifikasi)';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900';
+      } else {
+        badge.textContent = 'Sama dengan master';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700';
+      }
+    }
+
+    function formatRuangUndangan(ruangRaw) {
+      const r = String(ruangRaw || '').trim();
+      if (!r) return '-';
+      if (/^(ruang|aula)/i.test(r)) return r;
       return 'Ruang ' + r;
     }
 
@@ -37,3 +1237,99 @@
       window.print();
       setTimeout(restoreTitle, 1500);
     }
+
+    async function handleSubmit() {
+      if (!currentPeserta) return;
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        toggleConfig(true);
+        return;
+      }
+
+      const verifikator = document.getElementById('verifikatorSelect').value;
+      if (!verifikator) {
+        showAlert('warning', 'Silakan pilih Nama Verifikator Aktif terlebih dahulu.');
+        document.getElementById('verifikatorSelect').focus();
+        return;
+      }
+
+      const checks = Array.from(document.querySelectorAll('#docChecklistItems .doc-check'));
+      if (checks.length === 0 || !checks.every((c) => c.checked)) {
+        showAlert('warning', 'Pastikan seluruh dokumen persyaratan sudah dicentang lengkap terlebih dahulu.');
+        return;
+      }
+
+      const pickupLabel = (PICKUP_RULES[selectedPickupType] && PICKUP_RULES[selectedPickupType].label) || 'Siswa Langsung';
+      const rawCatatan = document.getElementById('catatanInput').value.trim();
+      const noteParts = [`[Pengambil: ${pickupLabel}]`];
+      if (isNameRevised()) {
+        noteParts.push(`[Revisi Nama KK: ${getRevisedName()}]`);
+      }
+      if (rawCatatan) {
+        noteParts.push(rawCatatan);
+      }
+      const catatan = noteParts.join(' ');
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke Master...';
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submit',
+            pin: getPin(),
+            rowIndex: currentPeserta.rowIndex,
+            no: currentPeserta.no,
+            verifikator: verifikator,
+            catatan: catatan
+          })
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const res = await response.json();
+
+        if (res.pinRequired) {
+          setPin('');
+          showPinGate(res.message || 'Sesi PIN berakhir. Masukkan PIN kembali.');
+          return;
+        }
+
+        if (!res.success) {
+          showAlert(res.alreadyVerified ? 'warning' : 'error', res.message || 'Gagal menyimpan verifikasi.');
+          if (res.alreadyVerified) {
+            handleSearch();
+          } else {
+            btn.disabled = false;
+          }
+          return;
+        }
+
+        const verifiedName = currentPeserta.namaSiswa;
+        showAlert('success', `${res.message} (${verifiedName} — ${res.timestamp})`);
+        document.getElementById('detailCard').classList.add('hidden');
+        document.getElementById('searchInput').value = '';
+        document.getElementById('btnClearInline').classList.add('hidden');
+        document.getElementById('searchInput').focus();
+        currentPeserta = null;
+
+        if (res.stats) {
+          updateStats(res.stats);
+        } else if (currentStats.total > 0) {
+          const nextVerified = Math.min(currentStats.total, currentStats.verified + 1);
+          updateStats({
+            total: currentStats.total,
+            verified: nextVerified,
+            remaining: Math.max(0, currentStats.total - nextVerified)
+          });
+        }
+      } catch (err) {
+        btn.disabled = false;
+        showAlert('error', 'Gagal menyimpan: ' + err.message);
+      } finally {
+        btn.textContent = 'Kirim & Verifikasi Berhak Bansos';
+      }
+    }
+  </script>
+</body>
+</html>
