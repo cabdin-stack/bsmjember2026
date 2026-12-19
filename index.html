@@ -4,135 +4,217 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verifikasi Beasiswa Prasejahtera</title>
-  <script src="https://script.google.com/macros/s/AKfycbyb0LdL2_NM8sBRaM82f4Q6_Wxhv24RxNiSFAsjGASfRX-cicRDP8P5QY-OsgQZjCMY/exec"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-fast { animation: spin 0.8s linear infinite; }
   </style>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800 pb-12">
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col">
 
   <!-- Header -->
-  <header class="bg-indigo-900 text-white shadow-md">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <h1 class="text-lg font-bold tracking-tight">Verifikasi Beasiswa Prasejahtera</h1>
-        <p class="text-xs text-indigo-200">Pencocokan Dokumen &amp; Penyaluran Bansos</p>
+  <header class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Verifikasi Beasiswa Prasejahtera</h1>
+          <p class="text-xs text-indigo-200">Pencocokan Dokumen &amp; Penyaluran Bansos</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs sm:flex sm:items-center">
+          <div class="bg-white/10 border border-white/10 px-3 py-1.5 rounded-lg text-center min-w-[74px]">
+            <div class="text-indigo-200 text-[11px]">Total</div>
+            <div id="statTotal" class="font-bold text-sm sm:text-base">-</div>
+          </div>
+          <div class="bg-emerald-600/90 border border-emerald-400/30 px-3 py-1.5 rounded-lg text-center min-w-[84px]">
+            <div class="text-emerald-100 text-[11px]">Terverifikasi</div>
+            <div id="statVerified" class="font-bold text-sm sm:text-base">-</div>
+          </div>
+          <div class="bg-amber-600/90 border border-amber-400/30 px-3 py-1.5 rounded-lg text-center min-w-[74px]">
+            <div class="text-amber-100 text-[11px]">Belum</div>
+            <div id="statRemaining" class="font-bold text-sm sm:text-base">-</div>
+          </div>
+        </div>
       </div>
-      <div class="flex items-center gap-2 text-xs">
-        <div class="bg-indigo-800/80 px-3 py-1.5 rounded-lg text-center">
-          <div class="text-indigo-200">Total</div>
-          <div id="statTotal" class="font-bold text-sm">-</div>
+
+      <!-- Progress Bar -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px] text-indigo-200">
+          <span>Progres Verifikasi</span>
+          <span id="statPercent" class="font-semibold text-white">0%</span>
         </div>
-        <div class="bg-emerald-700/90 px-3 py-1.5 rounded-lg text-center">
-          <div class="text-emerald-100">Terverifikasi</div>
-          <div id="statVerified" class="font-bold text-sm">-</div>
+        <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
-        <div class="bg-amber-600/90 px-3 py-1.5 rounded-lg text-center">
-          <div class="text-amber-100">Belum</div>
-          <div id="statRemaining" class="font-bold text-sm">-</div>
-        </div>
-        <button type="button" onclick="toggleConfig()" title="Pengaturan API URL"
-          class="bg-white/15 hover:bg-white/25 px-2.5 py-2 rounded-lg font-semibold">
-          API
-        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-4">
+  <main class="max-w-3xl w-full mx-auto px-4 mt-5 space-y-4 flex-1">
 
-    <!-- Panel Pengaturan API URL (muncul otomatis jika belum diisi, atau via tombol API) -->
-    <section id="configPanel" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2">
+    <!-- Panel Konfigurasi API (disembunyikan secara default) -->
+    <section id="configPanel" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5 shadow-sm">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-amber-950">Pengaturan URL Web App Apps Script</h2>
-        <button type="button" onclick="toggleConfig(false)" class="text-xs text-amber-900 underline">Tutup</button>
+        <button type="button" onclick="toggleConfig(false)" class="text-xs font-semibold text-amber-900 hover:underline">Tutup</button>
       </div>
       <p class="text-xs text-amber-900">
-        Tempel URL deployment Apps Script yang berakhiran <code class="bg-amber-100 px-1 rounded">/exec</code>. URL akan tersimpan di browser perangkat ini.
+        Tempel URL deployment Apps Script yang berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code>. URL disimpan di browser perangkat ini.
       </p>
       <div class="flex flex-col sm:flex-row gap-2">
         <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
           class="flex-1 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
         <button type="button" onclick="saveApiUrl()"
-          class="bg-amber-700 hover:bg-amber-800 text-white font-semibold px-4 py-2 rounded-lg text-sm">
+          class="bg-amber-700 hover:bg-amber-800 text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
           Simpan &amp; Tes
+        </button>
+        <button type="button" onclick="resetApiUrl()"
+          class="border border-amber-400 hover:bg-amber-100 text-amber-950 font-semibold px-3 py-2 rounded-lg text-xs transition">
+          Default
         </button>
       </div>
     </section>
 
-    <!-- Panel Verifikator & Pencarian -->
-    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+    <!-- Panel PIN Akses (muncul otomatis jika ACCESS_PIN diaktifkan di Code.gs) -->
+    <section id="pinPanel" class="hidden bg-white border border-indigo-200 rounded-xl p-5 shadow-sm space-y-3">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">PIN Akses Verifikator</h2>
+        <p class="text-xs text-slate-600 mt-0.5">Masukkan PIN akses yang diberikan panitia untuk membuka data penerima.</p>
+      </div>
+      <form id="pinForm" class="flex flex-col sm:flex-row gap-2">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off"
+          placeholder="Masukkan PIN akses..."
+          class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button id="btnPinSubmit" type="submit"
+          class="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition">
+          Masuk
+        </button>
+      </form>
+    </section>
+
+    <!-- Panel Utama Verifikator & Pencarian -->
+    <section id="workspacePanel" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end gap-3">
         <div class="flex-1">
           <label for="verifikatorSelect" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">
             Nama Verifikator Aktif
           </label>
           <select id="verifikatorSelect"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="">-- Memuat daftar verifikator... --</option>
           </select>
         </div>
-        <button type="button" onclick="loadInitialData()"
-          class="border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold px-3.5 py-2 rounded-lg text-xs">
-          Refresh Rekap
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnRefresh" type="button" onclick="loadInitialData()"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 border border-slate-300 hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60 text-slate-700 font-semibold px-3.5 py-2.5 rounded-lg text-xs transition">
+            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="refreshLabel">Refresh Rekap</span>
+          </button>
+          <button id="btnLockPin" type="button" onclick="lockPinSession()" title="Kunci sesi PIN"
+            class="hidden border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold px-3 py-2.5 rounded-lg text-xs transition">
+            Kunci
+          </button>
+        </div>
       </div>
 
-      <form id="searchForm" class="flex flex-col sm:flex-row gap-2">
-        <input id="searchInput" type="text" autocomplete="off"
-          placeholder="Ketik No Urut, No_SK, NISN, atau NIK lalu tekan Enter..."
-          class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <button id="btnSearch" type="submit"
-          class="bg-indigo-700 hover:bg-indigo-800 active:bg-indigo-900 text-white font-semibold px-6 py-2.5 rounded-lg transition text-sm">
-          Cari Data
-        </button>
-        <button type="button" onclick="clearSearch()"
-          class="border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold px-4 py-2.5 rounded-lg transition text-sm">
-          Reset
-        </button>
+      <form id="searchForm" class="space-y-1.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <input id="searchInput" type="text" autocomplete="off"
+              placeholder="Ketik No Urut, No_SK, NISN, NIK, atau Nama Siswa..."
+              class="w-full rounded-lg border border-slate-300 pl-3.5 pr-9 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btnClearInline" type="button" onclick="clearSearch()" title="Bersihkan (Esc)"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <button id="btnSearch" type="submit"
+            class="bg-indigo-700 hover:bg-indigo-800 active:bg-indigo-900 disabled:opacity-60 text-white font-semibold px-6 py-2.5 rounded-lg transition text-sm">
+            Cari Data
+          </button>
+          <button type="button" onclick="clearSearch()"
+            class="border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold px-4 py-2.5 rounded-lg transition text-sm">
+            Reset
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500">
+          Tips: Tekan <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px] font-mono">Enter</kbd> untuk mencari atau <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px] font-mono">Esc</kbd> untuk reset cepat. Pencarian nama minimal 3 huruf.
+        </p>
       </form>
     </section>
 
-    <!-- Notifikasi -->
-    <div id="alertBox" class="hidden rounded-xl p-4 text-sm font-medium border"></div>
+    <!-- Notifikasi Alert -->
+    <div id="alertBox" role="alert" class="hidden rounded-xl p-4 text-sm font-medium border flex items-start gap-2.5">
+      <span id="alertText" class="flex-1"></span>
+      <button type="button" onclick="hideAlert()" class="text-current opacity-60 hover:opacity-100 text-xs font-bold px-1" aria-label="Tutup">✕</button>
+    </div>
 
-    <!-- Pilihan jika hasil lebih dari 1 -->
-    <section id="multipleResults" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2">
-      <h2 class="text-sm font-bold text-slate-700">Ditemukan lebih dari 1 data, pilih peserta yang sesuai:</h2>
+    <!-- Hasil Pencarian Ganda -->
+    <section id="multipleResults" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="multipleTitle" class="text-sm font-bold text-slate-700">Ditemukan lebih dari 1 data, pilih peserta yang sesuai:</h2>
+      </div>
       <div id="multipleList" class="divide-y divide-slate-100"></div>
     </section>
 
     <!-- Kartu Detail Peserta -->
     <section id="detailCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <div id="statusBanner" class="px-4 py-3 text-sm font-bold flex items-center justify-between">
+      <div id="statusBanner" class="px-4 py-3 text-sm font-bold flex flex-wrap items-center justify-between gap-2 text-white">
         <span id="statusBannerText">STATUS</span>
-        <span id="ruangBadge" class="bg-white/25 px-2.5 py-0.5 rounded text-xs">RUANG</span>
+        <span id="ruangBadge" class="bg-white/20 px-2.5 py-0.5 rounded-md text-xs font-semibold">RUANG</span>
       </div>
 
       <div class="p-4 sm:p-5 space-y-4">
         <div class="border-b border-slate-100 pb-3">
-          <div class="text-xs text-slate-500 uppercase font-semibold">Nama Siswa</div>
+          <div class="text-xs text-slate-500 uppercase font-semibold tracking-wide">Nama Siswa</div>
           <div id="dNama" class="text-2xl font-bold text-slate-900 tracking-tight mt-0.5">-</div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <div class="bg-slate-50 rounded-lg p-3">
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3">
             <div class="text-xs text-slate-500">Nomor Urut / No_SK</div>
             <div class="font-bold text-slate-800 mt-0.5"><span id="dNo">-</span> / <span id="dNoSk">-</span></div>
           </div>
-          <div class="bg-slate-50 rounded-lg p-3">
-            <div class="text-xs text-slate-500">NISN</div>
-            <div id="dNisn" class="font-bold text-slate-800 mt-0.5 font-mono">-</div>
+
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">NISN</div>
+              <div id="dNisn" class="font-bold text-slate-800 mt-0.5 font-mono truncate">-</div>
+            </div>
+            <button type="button" onclick="copyField('dNisn', this)"
+              class="shrink-0 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-50 px-2 py-1 rounded border border-indigo-200 transition">
+              Salin
+            </button>
           </div>
-          <div class="bg-slate-50 rounded-lg p-3">
-            <div class="text-xs text-slate-500">NIK</div>
-            <div id="dNik" class="font-bold text-slate-800 mt-0.5 font-mono">-</div>
+
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">NIK</div>
+              <div id="dNik" class="font-bold text-slate-800 mt-0.5 font-mono truncate">-</div>
+            </div>
+            <button type="button" onclick="copyField('dNik', this)"
+              class="shrink-0 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-50 px-2 py-1 rounded border border-indigo-200 transition">
+              Salin
+            </button>
           </div>
-          <div class="bg-slate-50 rounded-lg p-3">
-            <div class="text-xs text-slate-500">No Virtual Account</div>
-            <div id="dVa" class="font-bold text-slate-800 mt-0.5 font-mono">-</div>
+
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">No Virtual Account</div>
+              <div id="dVa" class="font-bold text-slate-800 mt-0.5 font-mono truncate">-</div>
+            </div>
+            <button type="button" onclick="copyField('dVa', this)"
+              class="shrink-0 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-50 px-2 py-1 rounded border border-indigo-200 transition">
+              Salin
+            </button>
           </div>
-          <div class="bg-slate-50 rounded-lg p-3 sm:col-span-2">
+
+          <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 sm:col-span-2">
             <div class="text-xs text-slate-500">Asal Sekolah</div>
             <div id="dSekolah" class="font-bold text-slate-800 mt-0.5">-</div>
             <div class="text-xs text-slate-600 mt-0.5">
@@ -140,24 +222,29 @@
               Status: <span id="dStatusSekolah" class="font-semibold">-</span>
             </div>
           </div>
-          <div class="bg-indigo-50 rounded-lg p-3 sm:col-span-2 flex items-center justify-between">
+
+          <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-3 sm:col-span-2 flex items-center justify-between gap-3">
             <div>
               <div class="text-xs text-indigo-700 font-semibold">Nominal Bantuan</div>
-              <div id="dNominal" class="text-xl font-bold text-indigo-900 mt-0.5">Rp1.000.000</div>
+              <div id="dNominal" class="text-xl font-bold text-indigo-950 mt-0.5">Rp1.000.000</div>
             </div>
             <div class="text-right">
               <div class="text-xs text-indigo-700 font-semibold">Ruang Verifikasi</div>
-              <div id="dRuang" class="text-lg font-bold text-indigo-900 mt-0.5">-</div>
+              <div id="dRuang" class="text-lg font-bold text-indigo-950 mt-0.5">-</div>
             </div>
           </div>
         </div>
 
-        <div id="verifiedInfoBox" class="hidden bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
-          Sudah diverifikasi oleh <strong id="vName">-</strong> pada <strong id="vTime">-</strong>.
-          <div id="vNoteWrap" class="hidden mt-1 text-xs">Catatan: <span id="vNote"></span></div>
+        <!-- Info Sudah Terverifikasi (Hijau konsisten) -->
+        <div id="verifiedInfoBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-lg p-3.5 text-sm text-emerald-900 space-y-1">
+          <div class="font-semibold">
+            Sudah diverifikasi oleh <span id="vName" class="underline">-</span> pada <span id="vTime">-</span>.
+          </div>
+          <div id="vNoteWrap" class="hidden text-xs text-emerald-800">Catatan: <span id="vNote"></span></div>
         </div>
 
-        <div id="verifyActionArea" class="space-y-3 pt-2 border-t border-slate-100">
+        <!-- Area Aksi Verifikasi -->
+        <div id="verifyActionArea" class="space-y-3 pt-3 border-t border-slate-100">
           <div>
             <label for="catatanInput" class="block text-xs font-semibold text-slate-600 mb-1">
               Catatan Verifikasi (Opsional)
@@ -166,8 +253,16 @@
               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
-          <button id="btnSubmit" type="button" onclick="handleSubmit()"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-base">
+          <label class="flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer select-none">
+            <input id="confirmCheck" type="checkbox"
+              class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-xs text-slate-700 leading-relaxed">
+              Saya telah mencocokkan dokumen fisik peserta (KK/KTP/NISN/Surat Keterangan) dengan data di atas dan menyatakan peserta <strong>berhak menerima bansos</strong>.
+            </span>
+          </label>
+
+          <button id="btnSubmit" type="button" onclick="handleSubmit()" disabled
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-base">
             Kirim &amp; Verifikasi Berhak Bansos
           </button>
         </div>
@@ -176,19 +271,50 @@
 
   </main>
 
-  <script>
-    // =========================================================================
-    // [OPSIONAL] Isi default URL Web App Apps Script Anda di sini (akhiran /exec)
-    // Jika dibiarkan kosong, aplikasi akan meminta URL lewat panel API di layar.
-    // =========================================================================
-    const DEFAULT_API_URL = '';
+  <!-- Footer -->
+  <footer class="max-w-3xl w-full mx-auto px-4 py-6 mt-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <span>Sistem Verifikasi Beasiswa Prasejahtera</span>
+    <button type="button" onclick="toggleConfig()" class="text-slate-400 hover:text-indigo-700 underline transition">
+      Pengaturan API Apps Script
+    </button>
+  </footer>
 
+  <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyb0LdL2_NM8sBRaM82f4Q6_Wxhv24RxNiSFAsjGASfRX-cicRDP8P5QY-OsgQZjCMY/exec';
     const STORAGE_API_KEY = 'bsm_verifikasi_api_url';
+    const STORAGE_VERIFIKATOR_KEY = 'selectedVerifikator';
+    const SESSION_PIN_KEY = 'bsm_verifikasi_pin';
+
     let currentPeserta = null;
+    let isPinEnabled = false;
 
     function getApiUrl() {
       const saved = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
       return saved || DEFAULT_API_URL.trim();
+    }
+
+    function getPin() {
+      return (sessionStorage.getItem(SESSION_PIN_KEY) || '').trim();
+    }
+
+    function setPin(val) {
+      if (val) {
+        sessionStorage.setItem(SESSION_PIN_KEY, val.trim());
+      } else {
+        sessionStorage.removeItem(SESSION_PIN_KEY);
+      }
+    }
+
+    function buildGetUrl(params) {
+      const url = new URL(getApiUrl());
+      Object.keys(params).forEach((k) => {
+        if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+          url.searchParams.set(k, params[k]);
+        }
+      });
+      const pin = getPin();
+      if (pin) url.searchParams.set('pin', pin);
+      return url.toString();
     }
 
     function toggleConfig(forceState) {
@@ -197,6 +323,7 @@
       if (show) {
         document.getElementById('apiUrlInput').value = getApiUrl();
         panel.classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } else {
         panel.classList.add('hidden');
       }
@@ -214,18 +341,91 @@
       loadInitialData();
     }
 
+    function resetApiUrl() {
+      localStorage.removeItem(STORAGE_API_KEY);
+      document.getElementById('apiUrlInput').value = DEFAULT_API_URL;
+      toggleConfig(false);
+      showAlert('success', 'API URL dikembalikan ke default. Menguji koneksi...');
+      loadInitialData();
+    }
+
+    function showPinGate(message) {
+      document.getElementById('pinPanel').classList.remove('hidden');
+      document.getElementById('workspacePanel').classList.add('hidden');
+      document.getElementById('detailCard').classList.add('hidden');
+      document.getElementById('multipleResults').classList.add('hidden');
+      if (message) showAlert('warning', message);
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinInput').focus();
+    }
+
+    function hidePinGate() {
+      document.getElementById('pinPanel').classList.add('hidden');
+      document.getElementById('workspacePanel').classList.remove('hidden');
+    }
+
+    function lockPinSession() {
+      setPin('');
+      currentPeserta = null;
+      showPinGate('Sesi telah dikunci. Masukkan PIN akses untuk melanjutkan.');
+    }
+
+    function setRefreshLoading(loading) {
+      const btn = document.getElementById('btnRefresh');
+      const icon = document.getElementById('refreshIcon');
+      const label = document.getElementById('refreshLabel');
+      btn.disabled = loading;
+      if (loading) {
+        icon.classList.add('animate-spin-fast');
+        label.textContent = 'Memuat...';
+      } else {
+        icon.classList.remove('animate-spin-fast');
+        label.textContent = 'Refresh Rekap';
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('searchInput');
+      const clearInlineBtn = document.getElementById('btnClearInline');
+
       document.getElementById('searchForm').addEventListener('submit', (e) => {
         e.preventDefault();
         handleSearch();
       });
+
+      document.getElementById('pinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pinVal = document.getElementById('pinInput').value.trim();
+        if (!pinVal) {
+          showAlert('warning', 'Masukkan PIN akses terlebih dahulu.');
+          return;
+        }
+        setPin(pinVal);
+        hideAlert();
+        loadInitialData();
+      });
+
       document.getElementById('verifikatorSelect').addEventListener('change', (e) => {
-        localStorage.setItem('selectedVerifikator', e.target.value);
+        localStorage.setItem(STORAGE_VERIFIKATOR_KEY, e.target.value);
+      });
+
+      document.getElementById('confirmCheck').addEventListener('change', (e) => {
+        document.getElementById('btnSubmit').disabled = !e.target.checked;
+      });
+
+      searchInput.addEventListener('input', () => {
+        clearInlineBtn.classList.toggle('hidden', searchInput.value.length === 0);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          clearSearch();
+        }
       });
 
       if (!getApiUrl()) {
         toggleConfig(true);
-        showAlert('warning', 'URL API Apps Script belum diatur. Tempelkan URL /exec Anda pada panel API di atas.');
+        showAlert('warning', 'URL API Apps Script belum diatur. Tempelkan URL /exec Anda pada panel pengaturan di atas.');
         return;
       }
       loadInitialData();
@@ -238,48 +438,81 @@
         return;
       }
 
+      setRefreshLoading(true);
       try {
-        const response = await fetch(`${apiUrl}?action=init`);
+        const response = await fetch(buildGetUrl({ action: 'init' }));
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         const res = await response.json();
+
+        if (res.pinRequired) {
+          setPin('');
+          showPinGate(res.error || 'Masukkan PIN akses verifikator.');
+          return;
+        }
+
         if (res.error) {
           showAlert('error', res.error);
           return;
         }
+
+        hidePinGate();
+        isPinEnabled = Boolean(res.pinEnabled);
+        document.getElementById('btnLockPin').classList.toggle('hidden', !isPinEnabled);
+
         const sel = document.getElementById('verifikatorSelect');
-        sel.innerHTML = '<option value="">-- Pilih Nama Verifikator --</option>';
-        res.verifikators.forEach((name) => {
+        const currentSelected = sel.value || localStorage.getItem(STORAGE_VERIFIKATOR_KEY) || '';
+        sel.innerHTML = '';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Pilih Nama Verifikator --';
+        sel.appendChild(defaultOpt);
+
+        (res.verifikators || []).forEach((name) => {
           const opt = document.createElement('option');
           opt.value = name;
           opt.textContent = name;
           sel.appendChild(opt);
         });
 
-        const saved = localStorage.getItem('selectedVerifikator');
-        if (saved && res.verifikators.includes(saved)) {
-          sel.value = saved;
+        if (currentSelected && (res.verifikators || []).includes(currentSelected)) {
+          sel.value = currentSelected;
         }
 
         updateStats(res.stats);
         document.getElementById('searchInput').focus();
       } catch (err) {
-        showAlert('error', 'Gagal terhubung ke Apps Script. Cek kembali URL /exec di tombol API. Detail: ' + err.message);
+        showAlert('error', 'Gagal terhubung ke Apps Script. Cek kembali URL /exec di Pengaturan API di bawah. Detail: ' + err.message);
+      } finally {
+        setRefreshLoading(false);
       }
     }
 
     function updateStats(stats) {
       if (!stats) return;
-      document.getElementById('statTotal').textContent = stats.total.toLocaleString('id-ID');
-      document.getElementById('statVerified').textContent = stats.verified.toLocaleString('id-ID');
-      document.getElementById('statRemaining').textContent = stats.remaining.toLocaleString('id-ID');
+      const total = Number(stats.total) || 0;
+      const verified = Number(stats.verified) || 0;
+      const remaining = Number(stats.remaining) || 0;
+      const percent = total > 0 ? Math.round((verified / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total.toLocaleString('id-ID');
+      document.getElementById('statVerified').textContent = verified.toLocaleString('id-ID');
+      document.getElementById('statRemaining').textContent = remaining.toLocaleString('id-ID');
+      document.getElementById('statPercent').textContent = percent + '%';
+      document.getElementById('progressBar').style.width = percent + '%';
     }
 
     function clearSearch() {
-      document.getElementById('searchInput').value = '';
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('btnClearInline').classList.add('hidden');
       document.getElementById('detailCard').classList.add('hidden');
       document.getElementById('multipleResults').classList.add('hidden');
       hideAlert();
       currentPeserta = null;
-      document.getElementById('searchInput').focus();
+      if (!document.getElementById('workspacePanel').classList.contains('hidden')) {
+        input.focus();
+      }
     }
 
     function showAlert(type, message) {
@@ -297,7 +530,7 @@
       } else {
         box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
       }
-      box.textContent = message;
+      document.getElementById('alertText').textContent = message;
     }
 
     function hideAlert() {
@@ -308,6 +541,23 @@
       const num = Number(String(val || '').replace(/[^0-9]/g, ''));
       if (!num) return val || '-';
       return 'Rp' + num.toLocaleString('id-ID');
+    }
+
+    async function copyField(elementId, btnEl) {
+      const text = (document.getElementById(elementId).textContent || '').trim();
+      if (!text || text === '-') return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btnEl.textContent;
+        btnEl.textContent = 'Tersalin';
+        btnEl.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+        setTimeout(() => {
+          btnEl.textContent = orig;
+          btnEl.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+        }, 1200);
+      } catch (e) {
+        // Abaikan jika browser membatasi clipboard API
+      }
     }
 
     async function handleSearch() {
@@ -323,7 +573,7 @@
       document.getElementById('multipleResults').classList.add('hidden');
 
       if (!query) {
-        showAlert('warning', 'Masukkan Nomor Urut, No_SK, NISN, atau NIK terlebih dahulu.');
+        showAlert('warning', 'Masukkan No Urut, No_SK, NISN, NIK, atau Nama Siswa terlebih dahulu.');
         return;
       }
 
@@ -332,53 +582,79 @@
       btn.textContent = 'Mencari...';
 
       try {
-        const response = await fetch(`${apiUrl}?action=search&q=${encodeURIComponent(query)}`);
+        const response = await fetch(buildGetUrl({ action: 'search', q: query }));
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         const res = await response.json();
 
-        btn.disabled = false;
-        btn.textContent = 'Cari Data';
+        if (res.pinRequired) {
+          setPin('');
+          showPinGate(res.error || 'Sesi PIN berakhir. Masukkan PIN kembali.');
+          return;
+        }
 
         if (!res.found) {
-          showAlert('error', res.message);
+          showAlert('error', res.message || 'Data tidak ditemukan.');
           return;
         }
 
         if (res.results.length === 1) {
           renderDetail(res.results[0]);
         } else {
-          renderMultiple(res.results);
+          renderMultiple(res.results, res.totalMatches, res.truncated);
         }
       } catch (err) {
+        showAlert('error', 'Terjadi kesalahan pencarian: ' + err.message);
+      } finally {
         btn.disabled = false;
         btn.textContent = 'Cari Data';
-        showAlert('error', 'Terjadi kesalahan pencarian: ' + err.message);
       }
     }
 
-    function renderMultiple(list) {
+    function renderMultiple(list, totalMatches, truncated) {
       const wrap = document.getElementById('multipleResults');
+      const title = document.getElementById('multipleTitle');
       const container = document.getElementById('multipleList');
       container.innerHTML = '';
 
+      if (truncated && totalMatches) {
+        title.textContent = `Menampilkan ${list.length} dari ${totalMatches} data cocok. Ketik lebih spesifik jika perlu:`;
+      } else {
+        title.textContent = `Ditemukan ${list.length} data, pilih peserta yang sesuai:`;
+      }
+
       list.forEach((item) => {
+        const isVerified = item.statusVerifikasi === 'TERVERIFIKASI';
+
         const row = document.createElement('button');
         row.type = 'button';
-        row.className = 'w-full text-left py-2.5 px-2 hover:bg-slate-50 rounded flex items-center justify-between gap-2';
-        row.innerHTML = `
-          <div>
-            <div class="font-bold text-slate-900 text-sm">${item.namaSiswa}</div>
-            <div class="text-xs text-slate-500">No: ${item.no} | NISN: ${item.nisn} | ${item.namaSekolah}</div>
-          </div>
-          <span class="text-xs font-semibold px-2 py-0.5 rounded ${
-            item.statusVerifikasi === 'TERVERIFIKASI'
-              ? 'bg-amber-100 text-amber-800'
-              : 'bg-indigo-100 text-indigo-800'
-          }">${item.statusVerifikasi === 'TERVERIFIKASI' ? 'Sudah' : 'Pilih'}</span>
-        `;
-        row.onclick = () => {
+        row.className = 'w-full text-left py-3 px-2.5 hover:bg-slate-50 rounded-lg flex items-center justify-between gap-3 transition';
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'min-w-0';
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'font-bold text-slate-900 text-sm truncate';
+        nameDiv.textContent = item.namaSiswa || '-';
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'text-xs text-slate-500 truncate mt-0.5';
+        metaDiv.textContent = `No: ${item.no || '-'} | NISN: ${item.nisn || '-'} | ${item.namaSekolah || '-'}`;
+
+        infoDiv.appendChild(nameDiv);
+        infoDiv.appendChild(metaDiv);
+
+        const badge = document.createElement('span');
+        badge.className = 'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-md ' +
+          (isVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+        badge.textContent = isVerified ? 'Terverifikasi' : 'Pilih';
+
+        row.appendChild(infoDiv);
+        row.appendChild(badge);
+
+        row.addEventListener('click', () => {
           wrap.classList.add('hidden');
           renderDetail(item);
-        };
+        });
         container.appendChild(row);
       });
 
@@ -389,11 +665,12 @@
       currentPeserta = p;
       const isVerified = p.statusVerifikasi === 'TERVERIFIKASI';
 
+      // Warna konsisten dengan header: Hijau = Sudah Terverifikasi, Amber = Belum Terverifikasi
       const banner = document.getElementById('statusBanner');
-      banner.className = 'px-4 py-3 text-sm font-bold flex items-center justify-between text-white ' +
-        (isVerified ? 'bg-amber-600' : 'bg-indigo-700');
+      banner.className = 'px-4 py-3 text-sm font-bold flex flex-wrap items-center justify-between gap-2 text-white ' +
+        (isVerified ? 'bg-emerald-600' : 'bg-amber-600');
       document.getElementById('statusBannerText').textContent = isVerified
-        ? 'SUDAH TERVERIFIKASI'
+        ? '✓ SUDAH TERVERIFIKASI'
         : 'BELUM TERVERIFIKASI — SILAKAN COCOKKAN DOKUMEN';
       document.getElementById('ruangBadge').textContent = 'RUANG: ' + (p.ruang || '-');
 
@@ -412,6 +689,8 @@
       const infoBox = document.getElementById('verifiedInfoBox');
       const actionArea = document.getElementById('verifyActionArea');
       document.getElementById('catatanInput').value = '';
+      document.getElementById('confirmCheck').checked = false;
+      document.getElementById('btnSubmit').disabled = true;
 
       if (isVerified) {
         document.getElementById('vName').textContent = p.verifikator || '-';
@@ -429,7 +708,9 @@
         actionArea.classList.remove('hidden');
       }
 
-      document.getElementById('detailCard').classList.remove('hidden');
+      const card = document.getElementById('detailCard');
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     async function handleSubmit() {
@@ -447,6 +728,11 @@
         return;
       }
 
+      if (!document.getElementById('confirmCheck').checked) {
+        showAlert('warning', 'Centang konfirmasi pencocokan dokumen terlebih dahulu.');
+        return;
+      }
+
       const catatan = document.getElementById('catatanInput').value.trim();
       const btn = document.getElementById('btnSubmit');
       btn.disabled = true;
@@ -458,33 +744,50 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'submit',
+            pin: getPin(),
             rowIndex: currentPeserta.rowIndex,
             no: currentPeserta.no,
             verifikator: verifikator,
             catatan: catatan
           })
         });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         const res = await response.json();
 
-        btn.disabled = false;
-        btn.textContent = 'Kirim & Verifikasi Berhak Bansos';
-
-        if (!res.success) {
-          showAlert(res.alreadyVerified ? 'warning' : 'error', res.message);
-          if (res.alreadyVerified) handleSearch();
+        if (res.pinRequired) {
+          setPin('');
+          showPinGate(res.message || 'Sesi PIN berakhir. Masukkan PIN kembali.');
           return;
         }
 
-        showAlert('success', res.message + ' (' + currentPeserta.namaSiswa + ' — ' + res.timestamp + ')');
+        if (!res.success) {
+          showAlert(res.alreadyVerified ? 'warning' : 'error', res.message || 'Gagal menyimpan verifikasi.');
+          if (res.alreadyVerified) {
+            handleSearch();
+          } else {
+            btn.disabled = false;
+          }
+          return;
+        }
+
+        const verifiedName = currentPeserta.namaSiswa;
+        showAlert('success', `${res.message} (${verifiedName} — ${res.timestamp})`);
         document.getElementById('detailCard').classList.add('hidden');
         document.getElementById('searchInput').value = '';
+        document.getElementById('btnClearInline').classList.add('hidden');
         document.getElementById('searchInput').focus();
         currentPeserta = null;
-        loadInitialData();
+
+        if (res.stats) {
+          updateStats(res.stats);
+        } else {
+          loadInitialData();
+        }
       } catch (err) {
         btn.disabled = false;
-        btn.textContent = 'Kirim & Verifikasi Berhak Bansos';
         showAlert('error', 'Gagal menyimpan: ' + err.message);
+      } finally {
+        btn.textContent = 'Kirim & Verifikasi Berhak Bansos';
       }
     }
   </script>
