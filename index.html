@@ -322,6 +322,7 @@
     let currentPeserta = null;
     let isPinEnabled = false;
     let selectedPickupType = 'siswa';
+    let currentStats = { total: 0, verified: 0, remaining: 0 };
 
     const PICKUP_RULES = {
       siswa: {
@@ -637,6 +638,7 @@
       const verified = Number(stats.verified) || 0;
       const remaining = Number(stats.remaining) || 0;
       const percent = total > 0 ? Math.round((verified / total) * 100) : 0;
+      currentStats = { total, verified, remaining };
 
       document.getElementById('statTotal').textContent = total.toLocaleString('id-ID');
       document.getElementById('statVerified').textContent = verified.toLocaleString('id-ID');
@@ -926,8 +928,13 @@
 
         if (res.stats) {
           updateStats(res.stats);
-        } else {
-          loadInitialData();
+        } else if (currentStats.total > 0) {
+          const nextVerified = Math.min(currentStats.total, currentStats.verified + 1);
+          updateStats({
+            total: currentStats.total,
+            verified: nextVerified,
+            remaining: Math.max(0, currentStats.total - nextVerified)
+          });
         }
       } catch (err) {
         btn.disabled = false;
