@@ -9,12 +9,81 @@
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .animate-spin-fast { animation: spin 0.8s linear infinite; }
+
+    /* Gaya Cetak Undangan Resmi A4 */
+    #printInvitationArea {
+      display: none;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 10mm 16mm 10mm 16mm;
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printInvitationArea {
+        display: block !important;
+        width: 100%;
+        color: #000000;
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 11pt;
+        line-height: 1.38;
+      }
+      .kop-sans {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      .kop-border {
+        border-bottom: 3px solid #000;
+        padding-bottom: 6px;
+        position: relative;
+      }
+      .kop-border::after {
+        content: "";
+        display: block;
+        border-bottom: 1px solid #000;
+        margin-top: 2px;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -5px;
+      }
+      .undangan-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .undangan-table td {
+        vertical-align: top;
+        padding: 1.5px 0;
+      }
+      .box-bawah {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      .box-bawah td, .box-bawah th {
+        border: 1px solid #000;
+        padding: 6px 8px;
+        vertical-align: top;
+      }
+      .box-bawah th {
+        font-weight: normal;
+        text-align: center;
+        font-size: 10.5pt;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col">
 
   <!-- Header -->
-  <header class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-md">
+  <header class="no-print bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-md">
     <div class="max-w-3xl mx-auto px-4 py-4 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -51,7 +120,7 @@
     </div>
   </header>
 
-  <main class="max-w-3xl w-full mx-auto px-4 mt-5 space-y-4 flex-1">
+  <main class="no-print max-w-3xl w-full mx-auto px-4 mt-5 space-y-4 flex-1">
 
     <!-- Panel Konfigurasi API (disembunyikan secara default) -->
     <section id="configPanel" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5 shadow-sm">
@@ -235,6 +304,55 @@
           </div>
         </div>
 
+        <!-- Panel Revisi Nama & Cetak Undangan (Jika Nama Master != KK) -->
+        <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-sky-950 uppercase tracking-wide">
+                Revisi Nama Undangan (Jika Tidak Sesuai KK)
+              </div>
+              <div class="text-[11px] text-sky-800">
+                Ubah nama sesuai KK lalu cetak ulang undangan resmi format A4.
+              </div>
+            </div>
+            <button type="button" id="btnToggleRevisi" onclick="toggleRevisiPanel()"
+              class="inline-flex items-center gap-1.5 bg-white hover:bg-sky-100 text-sky-900 border border-sky-300 font-semibold text-xs px-3 py-1.5 rounded-lg transition">
+              <span>Buka Form Revisi</span>
+            </button>
+          </div>
+
+          <div id="revisiPanelBody" class="hidden space-y-2.5 pt-2 border-t border-sky-200">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div class="flex-1">
+                <label for="revisiNamaInput" class="block text-xs font-semibold text-sky-950 mb-1">
+                  Nama Siswa Sesuai KK (Untuk Dicetak di Undangan)
+                </label>
+                <input id="revisiNamaInput" type="text" autocomplete="off"
+                  placeholder="Ketik nama lengkap sesuai KK..."
+                  class="w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-sm font-bold uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="revisiStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                Sama dengan master
+              </span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="resetRevisiNama()"
+                  class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline px-2 py-1">
+                  Reset Nama Master
+                </button>
+                <button type="button" onclick="printUndangan()"
+                  class="inline-flex items-center gap-1.5 bg-sky-700 hover:bg-sky-800 active:bg-sky-900 text-white font-semibold text-xs px-4 py-2 rounded-lg shadow-sm transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+                  </svg>
+                  Cetak / Simpan PDF Undangan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Info Sudah Terverifikasi (Hijau konsisten) -->
         <div id="verifiedInfoBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-lg p-3.5 text-sm text-emerald-900 space-y-1">
           <div class="font-semibold">
@@ -306,12 +424,174 @@
   </main>
 
   <!-- Footer -->
-  <footer class="max-w-3xl w-full mx-auto px-4 py-6 mt-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+  <footer class="no-print max-w-3xl w-full mx-auto px-4 py-6 mt-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
     <span>Sistem Verifikasi Beasiswa Prasejahtera</span>
     <button type="button" onclick="toggleConfig()" class="text-slate-400 hover:text-indigo-700 underline transition">
       Pengaturan API Apps Script
     </button>
   </footer>
+
+  <!-- Area Cetak Undangan Resmi A4 (Hanya muncul saat print) -->
+  <section id="printInvitationArea" aria-hidden="true">
+    <div style="text-align: right; font-weight: bold; font-size: 11pt; margin-bottom: 2px;" id="pTopNo">-</div>
+
+    <!-- Kop Surat -->
+    <div class="kop-border kop-sans" style="display: flex; align-items: center; gap: 12px;">
+      <div style="width: 68px; flex-shrink: 0; text-align: center;">
+        <img src="./logo-jatim.png" alt="Logo Jawa Timur" style="width: 64px; height: auto; display: inline-block;" onerror="this.style.display='none'" />
+      </div>
+      <div style="flex: 1; text-align: center; line-height: 1.25;">
+        <div style="font-size: 13pt; font-weight: 500;">PEMERINTAH PROVINSI JAWA TIMUR</div>
+        <div style="font-size: 13pt; font-weight: 500;">DINAS PENDIDIKAN</div>
+        <div style="font-size: 14pt; font-weight: 700;">CABANG DINAS PENDIDIKAN WILAYAH JEMBER</div>
+        <div style="font-size: 9.5pt; margin-top: 2px;">Jalan Kalimantan Nomor 42, Jember, Jawa Timur 68121</div>
+        <div style="font-size: 9.5px; font-size: 9.5pt;">Telepon (0331) 4355870, Pos-el cabangdispendikjember@yahoo.com</div>
+      </div>
+      <div style="width: 24px; flex-shrink: 0;"></div>
+    </div>
+
+    <!-- Tanggal Surat -->
+    <div style="text-align: right; margin-top: 14px; margin-bottom: 6px;">
+      Jember, 17 Desember 2026
+    </div>
+
+    <!-- Header Surat -->
+    <table class="undangan-table" style="margin-bottom: 12px;">
+      <tr>
+        <td style="width: 82px;">Nomor</td>
+        <td style="width: 14px;">:</td>
+        <td>400.3/1339/101.6.5/2026</td>
+      </tr>
+      <tr>
+        <td>Sifat</td>
+        <td>:</td>
+        <td>Penting</td>
+      </tr>
+      <tr>
+        <td>Lampiran</td>
+        <td>:</td>
+        <td>-</td>
+      </tr>
+      <tr>
+        <td>Perihal</td>
+        <td>:</td>
+        <td>
+          Undangan Pengambilan Dana Bantuan Biaya Pendidikan<br />
+          Peserta Didik Prasejahtera Tahap 2 Tahun 2026
+        </td>
+      </tr>
+    </table>
+
+    <!-- Tujuan -->
+    <table class="undangan-table" style="margin-bottom: 12px;">
+      <tr>
+        <td style="width: 36px;">Yth.</td>
+        <td style="font-weight: 600;" id="pNamaSiswa">-</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>Siswa <span id="pNamaSekolah">-</span></td>
+      </tr>
+    </table>
+
+    <!-- Paragraf Isi -->
+    <p style="text-align: justify; text-indent: 36px; margin: 0 0 6px 0;">
+      Berdasarkan Peraturan Gubernur Jawa Timur Nomor 25 Tahun 2025 tentang Pemberian
+      Bantuan Biaya Pendidikan dan/atau Beasiswa kepada Peserta Didik Pendidikan Menengah dan
+      Pendidikan Khusus, serta Mahasiswa, dan Surat Keputusan Gubernur Jawa Timur Nomor
+      100.3.3.1/567/013/2026 tentang Penetapan Peserta Didik Penerima Bantuan Biaya Pendidikan
+      Prasejahtera Jenjang Pendidikan Menengah dan Pendidikan Khusus Di Provinsi Jawa Timur Tahap 2
+      Tahun 2026. Maka Peserta Didik tersebut berhak memperoleh Bantuan senilai <span id="pNominalTeks">Rp. 1.000.000,00 (Satu Juta Rupiah)</span> untuk 1 tahun ajaran.
+    </p>
+    <p style="text-align: justify; text-indent: 36px; margin: 0 0 8px 0;">
+      Sehubungan dengan hal tersebut, bersama ini diharapkan kehadirannya pada:
+    </p>
+
+    <!-- Detail Pelaksanaan -->
+    <table class="undangan-table" style="margin-bottom: 10px;">
+      <tr>
+        <td style="width: 118px;">Hari, Tanggal</td>
+        <td style="width: 14px;">:</td>
+        <td>Minggu, 20 Desember 2026</td>
+      </tr>
+      <tr>
+        <td>Pukul</td>
+        <td>:</td>
+        <td>08.30 WIB s.d. selesai</td>
+      </tr>
+      <tr>
+        <td>Tempat</td>
+        <td>:</td>
+        <td>
+          <span id="pRuang">-</span><br />
+          SMKN 2 JEMBER<br />
+          Jl. Tawang Mangu No. 59, Kec. Sumbersari, Kab. Jember
+        </td>
+      </tr>
+      <tr>
+        <td>Persyaratan</td>
+        <td>:</td>
+        <td>
+          1. Membawa undangan ini (asli)<br />
+          2. Membawa kartu pelajar<br />
+          3. Membawa KTP/ Kartu Keluarga (KK)
+        </td>
+      </tr>
+      <tr>
+        <td>Catatan</td>
+        <td>:</td>
+        <td style="text-align: justify;">
+          Penyaluran Bantuan Biaya Pendidikan Peserta Didik Prasejahtera
+          diberikan secara tunai tanpa ada potongan apapun dan oleh pihak manapun.
+        </td>
+      </tr>
+    </table>
+
+    <p style="text-indent: 36px; margin: 8px 0 12px 0;">
+      Demikian atas perhatian dan kehadirannya disampaikan terima kasih.
+    </p>
+
+    <!-- Blok Tanda Tangan -->
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+      <div style="width: 260px; text-align: left; line-height: 1.3;">
+        <div>Kepala Cabang Dinas Pendidikan</div>
+        <div>Wilayah Jember</div>
+        <div style="height: 82px; display: flex; align-items: center; margin: 4px 0;">
+          <img src="./qr-tte.png" alt="QR TTE" style="width: 78px; height: 78px; object-fit: contain;" onerror="this.style.display='none'" />
+        </div>
+        <div style="text-decoration: underline;">IWAN TRIYONO, S.H. , M.M.</div>
+        <div>IV/a – Pembina</div>
+        <div>NIP 197506201995031001</div>
+      </div>
+    </div>
+
+    <!-- Tabel Verifikasi & VA -->
+    <table class="box-bawah">
+      <tr>
+        <th style="width: 31%;">Verifikasi Cabang Dinas</th>
+        <th style="width: 33%;">Bukti Pengambilan Bank Jatim</th>
+        <td rowspan="2" style="width: 36%; padding: 6px 10px;">
+          <div style="font-size: 10.5pt;">Nomor Urut: <strong style="font-size: 11.5pt;" id="pNoSk">-</strong></div>
+          <div style="font-size: 10.5pt; margin-top: 8px;">Nomor Virtual Account</div>
+          <div style="font-weight: bold; font-size: 11.5pt; margin-top: 6px; letter-spacing: 0.3px;" id="pNoVa">-</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="height: 62px; vertical-align: bottom; text-align: center; padding-bottom: 8px;">
+          _____________________
+        </td>
+        <td style="height: 62px; vertical-align: bottom; text-align: center; padding-bottom: 8px;">
+          _____________________
+        </td>
+      </tr>
+    </table>
+
+    <!-- Footer BSrE -->
+    <div class="kop-sans" style="text-align: center; font-size: 8pt; margin-top: 8px; line-height: 1.35;">
+      Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik<br />
+      yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).
+    </div>
+  </section>
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyb0LdL2_NM8sBRaM82f4Q6_Wxhv24RxNiSFAsjGASfRX-cicRDP8P5QY-OsgQZjCMY/exec';
@@ -559,6 +839,13 @@
 
       searchInput.addEventListener('input', () => {
         clearInlineBtn.classList.toggle('hidden', searchInput.value.length === 0);
+      });
+
+      document.getElementById('revisiNamaInput').addEventListener('input', (e) => {
+        const pos = e.target.selectionStart;
+        e.target.value = e.target.value.toUpperCase();
+        if (pos !== null) e.target.setSelectionRange(pos, pos);
+        updateRevisiStatus();
       });
 
       document.addEventListener('keydown', (e) => {
@@ -835,6 +1122,12 @@
       const actionArea = document.getElementById('verifyActionArea');
       document.getElementById('catatanInput').value = '';
 
+      // Reset panel revisi nama undangan
+      document.getElementById('revisiNamaInput').value = (p.namaSiswa || '').toUpperCase();
+      document.getElementById('revisiPanelBody').classList.add('hidden');
+      document.getElementById('btnToggleRevisi').textContent = 'Buka Form Revisi';
+      updateRevisiStatus();
+
       if (isVerified) {
         document.getElementById('vName').textContent = p.verifikator || '-';
         document.getElementById('vTime').textContent = p.waktuVerifikasi || '-';
@@ -856,6 +1149,78 @@
       const card = document.getElementById('detailCard');
       card.classList.remove('hidden');
       card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleRevisiPanel() {
+      const body = document.getElementById('revisiPanelBody');
+      const btn = document.getElementById('btnToggleRevisi');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      btn.textContent = isHidden ? 'Tutup Form Revisi' : 'Buka Form Revisi';
+      if (isHidden) {
+        document.getElementById('revisiNamaInput').focus();
+      }
+    }
+
+    function resetRevisiNama() {
+      if (!currentPeserta) return;
+      document.getElementById('revisiNamaInput').value = (currentPeserta.namaSiswa || '').toUpperCase();
+      updateRevisiStatus();
+    }
+
+    function getRevisedName() {
+      const val = (document.getElementById('revisiNamaInput').value || '').trim().toUpperCase();
+      return val || (currentPeserta ? String(currentPeserta.namaSiswa || '').trim().toUpperCase() : '');
+    }
+
+    function isNameRevised() {
+      if (!currentPeserta) return false;
+      const orig = String(currentPeserta.namaSiswa || '').trim().toUpperCase();
+      const revised = getRevisedName();
+      return Boolean(revised && orig && revised !== orig);
+    }
+
+    function updateRevisiStatus() {
+      const badge = document.getElementById('revisiStatusBadge');
+      if (isNameRevised()) {
+        badge.textContent = 'Nama diubah dari master (akan dicatat saat verifikasi)';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900';
+      } else {
+        badge.textContent = 'Sama dengan master';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700';
+      }
+    }
+
+    function formatRuangUndangan(ruangRaw) {
+      const r = String(ruangRaw || '').trim();
+      if (!r) return '-';
+      if (/^(ruang|aula)/i.test(r)) return r;
+      return 'Ruang ' + r;
+    }
+
+    function printUndangan() {
+      if (!currentPeserta) return;
+      const namaCetak = getRevisedName();
+      if (!namaCetak) {
+        showAlert('warning', 'Nama siswa pada undangan tidak boleh kosong.');
+        return;
+      }
+
+      document.getElementById('pTopNo').textContent = currentPeserta.no || '-';
+      document.getElementById('pNamaSiswa').textContent = namaCetak;
+      document.getElementById('pNamaSekolah').textContent = currentPeserta.namaSekolah || '-';
+      document.getElementById('pRuang').textContent = formatRuangUndangan(currentPeserta.ruang);
+      document.getElementById('pNoSk').textContent = currentPeserta.noSk || '-';
+      document.getElementById('pNoVa').textContent = currentPeserta.noVa || '-';
+
+      const numNominal = Number(String(currentPeserta.nominal || '').replace(/[^0-9]/g, ''));
+      if (numNominal && numNominal !== 1000000) {
+        document.getElementById('pNominalTeks').textContent = 'Rp. ' + numNominal.toLocaleString('id-ID') + ',00';
+      } else {
+        document.getElementById('pNominalTeks').textContent = 'Rp. 1.000.000,00 (Satu Juta Rupiah)';
+      }
+
+      window.print();
     }
 
     async function handleSubmit() {
@@ -881,7 +1246,14 @@
 
       const pickupLabel = (PICKUP_RULES[selectedPickupType] && PICKUP_RULES[selectedPickupType].label) || 'Siswa Langsung';
       const rawCatatan = document.getElementById('catatanInput').value.trim();
-      const catatan = rawCatatan ? `[Pengambil: ${pickupLabel}] ${rawCatatan}` : `[Pengambil: ${pickupLabel}]`;
+      const noteParts = [`[Pengambil: ${pickupLabel}]`];
+      if (isNameRevised()) {
+        noteParts.push(`[Revisi Nama KK: ${getRevisedName()}]`);
+      }
+      if (rawCatatan) {
+        noteParts.push(rawCatatan);
+      }
+      const catatan = noteParts.join(' ');
       const btn = document.getElementById('btnSubmit');
       btn.disabled = true;
       btn.textContent = 'Menyimpan ke Master...';
