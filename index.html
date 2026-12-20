@@ -166,6 +166,18 @@
       </form>
     </section>
 
+    <!-- Navigasi Tab Utama -->
+    <nav id="mainTabs" class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-xl">
+      <button type="button" id="tabBtnVerify" onclick="switchTab('verify')"
+        class="py-2 px-3 rounded-lg text-sm font-bold transition bg-white text-indigo-900 shadow-sm">
+        Verifikasi Peserta
+      </button>
+      <button type="button" id="tabBtnReport" onclick="switchTab('report')"
+        class="py-2 px-3 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">
+        Rekap &amp; Laporan
+      </button>
+    </nav>
+
     <!-- Panel Utama Verifikator & Pencarian -->
     <section id="workspacePanel" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end gap-3">
@@ -424,6 +436,97 @@
             class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-xl shadow-sm transition text-base">
             Kirim &amp; Verifikasi Berhak Bansos
           </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Rekap & Laporan -->
+    <section id="reportPanel" class="hidden space-y-4">
+      <!-- Bar Atas Laporan -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Laporan Status Verifikasi</h2>
+          <p id="reportUpdatedAt" class="text-xs text-slate-500 mt-0.5">Klik Muat Ulang untuk mengambil data terbaru dari master.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnReloadReport" type="button" onclick="loadReportData()"
+            class="inline-flex items-center gap-1.5 border border-slate-300 hover:bg-slate-50 disabled:opacity-60 text-slate-700 font-semibold px-3 py-2 rounded-lg text-xs transition">
+            Muat Ulang
+          </button>
+          <button id="btnExportCsv" type="button" onclick="exportReportCsv()" disabled
+            class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-semibold px-3.5 py-2 rounded-lg text-xs shadow-sm transition">
+            Export Excel (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan per Verifikator -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wide">Rekap per Verifikator (Klik untuk Filter)</h3>
+          <button type="button" onclick="filterByVerifikatorCard('')" class="text-xs font-semibold text-indigo-700 hover:underline">
+            Tampilkan Semua
+          </button>
+        </div>
+        <div id="verifikatorSummaryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          <div class="col-span-full text-xs text-slate-500">Memuat rekap...</div>
+        </div>
+      </div>
+
+      <!-- Filter & Tabel Daftar Peserta -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <select id="reportFilterStatus" onchange="applyReportFilter()"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Semua Status</option>
+            <option value="TERVERIFIKASI">Sudah Terverifikasi</option>
+            <option value="BELUM">Belum Terverifikasi</option>
+          </select>
+          <select id="reportFilterVerifikator" onchange="applyReportFilter()"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Semua Verifikator</option>
+          </select>
+          <select id="reportFilterRuang" onchange="applyReportFilter()"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Semua Ruang</option>
+          </select>
+          <input id="reportFilterSearch" type="text" oninput="applyReportFilter()" placeholder="Cari nama / no / sekolah..."
+            class="rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span id="reportCountInfo">Menampilkan 0 data</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnReportPrev" type="button" onclick="changeReportPage(-1)" disabled
+              class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50 disabled:opacity-40 font-semibold">
+              &lsaquo; Prev
+            </button>
+            <span id="reportPageInfo" class="px-1 font-semibold">Hal 1/1</span>
+            <button id="btnReportNext" type="button" onclick="changeReportPage(1)" disabled
+              class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50 disabled:opacity-40 font-semibold">
+              Next &rsaquo;
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">No</th>
+                <th class="py-2.5 px-3 font-bold">Nama Siswa &amp; Sekolah</th>
+                <th class="py-2.5 px-3 font-bold">Ruang</th>
+                <th class="py-2.5 px-3 font-bold">Status</th>
+                <th class="py-2.5 px-3 font-bold">Verifikator</th>
+                <th class="py-2.5 px-3 font-bold">Waktu &amp; Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-slate-400">Belum ada data dimuat.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -786,7 +889,9 @@
 
     function showPinGate(message) {
       document.getElementById('pinPanel').classList.remove('hidden');
+      document.getElementById('mainTabs').classList.add('hidden');
       document.getElementById('workspacePanel').classList.add('hidden');
+      document.getElementById('reportPanel').classList.add('hidden');
       document.getElementById('detailCard').classList.add('hidden');
       document.getElementById('multipleResults').classList.add('hidden');
       if (message) showAlert('warning', message);
@@ -796,7 +901,8 @@
 
     function hidePinGate() {
       document.getElementById('pinPanel').classList.add('hidden');
-      document.getElementById('workspacePanel').classList.remove('hidden');
+      document.getElementById('mainTabs').classList.remove('hidden');
+      switchTab(activeTab, false);
     }
 
     function lockPinSession() {
@@ -1333,6 +1439,330 @@
       } finally {
         btn.textContent = 'Kirim & Verifikasi Berhak Bansos';
       }
+    }
+    // ===== REKAP & LAPORAN =====
+    let activeTab = 'verify';
+    let reportCache = null;
+    let reportFilteredRows = [];
+    let reportCurrentPage = 1;
+    const REPORT_PAGE_SIZE = 50;
+
+    function switchTab(tab, autoLoad = true) {
+      activeTab = tab === 'report' ? 'report' : 'verify';
+      const btnVerify = document.getElementById('tabBtnVerify');
+      const btnReport = document.getElementById('tabBtnReport');
+      const workspace = document.getElementById('workspacePanel');
+      const reportPanel = document.getElementById('reportPanel');
+      const detailCard = document.getElementById('detailCard');
+      const multi = document.getElementById('multipleResults');
+
+      if (activeTab === 'report') {
+        btnReport.className = 'py-2 px-3 rounded-lg text-sm font-bold transition bg-white text-indigo-900 shadow-sm';
+        btnVerify.className = 'py-2 px-3 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        workspace.classList.add('hidden');
+        detailCard.classList.add('hidden');
+        multi.classList.add('hidden');
+        reportPanel.classList.remove('hidden');
+        if (autoLoad && !reportCache) {
+          loadReportData();
+        }
+      } else {
+        btnVerify.className = 'py-2 px-3 rounded-lg text-sm font-bold transition bg-white text-indigo-900 shadow-sm';
+        btnReport.className = 'py-2 px-3 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        reportPanel.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        if (currentPeserta) detailCard.classList.remove('hidden');
+      }
+    }
+
+    async function loadReportData() {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        toggleConfig(true);
+        return;
+      }
+
+      const btn = document.getElementById('btnReloadReport');
+      btn.disabled = true;
+      btn.textContent = 'Memuat...';
+      document.getElementById('btnExportCsv').disabled = true;
+      document.getElementById('reportTableBody').innerHTML =
+        '<tr><td colspan="6" class="py-8 text-center text-slate-500">Mengambil data laporan dari Google Sheets...</td></tr>';
+
+      try {
+        const response = await fetch(buildGetUrl({ action: 'report' }));
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const res = await response.json();
+
+        if (res.pinRequired) {
+          setPin('');
+          showPinGate(res.error || 'Sesi PIN berakhir. Masukkan PIN kembali.');
+          return;
+        }
+        if (res.error) {
+          showAlert('error', res.error);
+          return;
+        }
+
+        reportCache = res;
+        if (res.stats) updateStats(res.stats);
+        document.getElementById('reportUpdatedAt').textContent =
+          'Terakhir diperbarui: ' + (res.generatedAt || '-');
+
+        populateReportFilters(res);
+        renderPerVerifikator(res.perVerifikator || []);
+        applyReportFilter();
+        document.getElementById('btnExportCsv').disabled = false;
+      } catch (err) {
+        showAlert('error', 'Gagal memuat laporan. Pastikan Code.gs versi terbaru sudah di-deploy (New version). Detail: ' + err.message);
+        document.getElementById('reportTableBody').innerHTML =
+          '<tr><td colspan="6" class="py-8 text-center text-red-600">Gagal memuat laporan.</td></tr>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Muat Ulang';
+      }
+    }
+
+    function populateReportFilters(res) {
+      const vSel = document.getElementById('reportFilterVerifikator');
+      const prevV = vSel.value;
+      vSel.innerHTML = '';
+      const optAllV = document.createElement('option');
+      optAllV.value = '';
+      optAllV.textContent = 'Semua Verifikator';
+      vSel.appendChild(optAllV);
+
+      (res.perVerifikator || []).forEach((v) => {
+        const opt = document.createElement('option');
+        opt.value = v.nama;
+        opt.textContent = `${v.nama} (${v.count})`;
+        vSel.appendChild(opt);
+      });
+      if (prevV) vSel.value = prevV;
+
+      const rSel = document.getElementById('reportFilterRuang');
+      const prevR = rSel.value;
+      rSel.innerHTML = '';
+      const optAllR = document.createElement('option');
+      optAllR.value = '';
+      optAllR.textContent = 'Semua Ruang';
+      rSel.appendChild(optAllR);
+
+      (res.ruangList || []).forEach((ruang) => {
+        const opt = document.createElement('option');
+        opt.value = ruang;
+        opt.textContent = ruang;
+        rSel.appendChild(opt);
+      });
+      if (prevR) rSel.value = prevR;
+    }
+
+    function renderPerVerifikator(list) {
+      const grid = document.getElementById('verifikatorSummaryGrid');
+      grid.innerHTML = '';
+
+      if (!list || list.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'col-span-full text-xs text-slate-500';
+        empty.textContent = 'Belum ada data terverifikasi.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      const selectedV = document.getElementById('reportFilterVerifikator').value;
+      list.forEach((item) => {
+        const active = selectedV === item.nama;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'text-left p-2.5 rounded-lg border transition ' +
+          (active
+            ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-500'
+            : 'border-slate-200 bg-slate-50 hover:border-indigo-300');
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'text-xs font-bold text-slate-800 truncate';
+        nameEl.textContent = item.nama;
+
+        const countEl = document.createElement('div');
+        countEl.className = 'text-sm font-extrabold text-emerald-700 mt-0.5';
+        countEl.textContent = `${item.count.toLocaleString('id-ID')} siswa`;
+
+        card.appendChild(nameEl);
+        card.appendChild(countEl);
+        card.addEventListener('click', () => filterByVerifikatorCard(item.nama));
+        grid.appendChild(card);
+      });
+    }
+
+    function filterByVerifikatorCard(verifikatorName) {
+      document.getElementById('reportFilterVerifikator').value = verifikatorName;
+      if (verifikatorName) {
+        document.getElementById('reportFilterStatus').value = 'TERVERIFIKASI';
+      } else {
+        document.getElementById('reportFilterStatus').value = 'ALL';
+      }
+      if (reportCache) renderPerVerifikator(reportCache.perVerifikator || []);
+      applyReportFilter();
+    }
+
+    function applyReportFilter() {
+      if (!reportCache || !Array.isArray(reportCache.rows)) return;
+
+      const statusFilter = document.getElementById('reportFilterStatus').value;
+      const verifFilter = document.getElementById('reportFilterVerifikator').value;
+      const ruangFilter = document.getElementById('reportFilterRuang').value;
+      const q = (document.getElementById('reportFilterSearch').value || '').trim().toLowerCase();
+
+      reportFilteredRows = reportCache.rows.filter((row) => {
+        if (statusFilter !== 'ALL' && row.statusVerifikasi !== statusFilter) return false;
+        if (verifFilter && row.verifikator !== verifFilter) return false;
+        if (ruangFilter && row.ruang !== ruangFilter) return false;
+        if (q) {
+          const hay = `${row.no} ${row.noSk} ${row.namaSiswa} ${row.nisn} ${row.namaSekolah} ${row.verifikator}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      reportCurrentPage = 1;
+      renderPerVerifikator(reportCache.perVerifikator || []);
+      renderReportTable();
+    }
+
+    function changeReportPage(delta) {
+      const totalPages = Math.max(1, Math.ceil(reportFilteredRows.length / REPORT_PAGE_SIZE));
+      reportCurrentPage = Math.min(totalPages, Math.max(1, reportCurrentPage + delta));
+      renderReportTable();
+    }
+
+    function renderReportTable() {
+      const tbody = document.getElementById('reportTableBody');
+      tbody.innerHTML = '';
+
+      const total = reportFilteredRows.length;
+      const totalPages = Math.max(1, Math.ceil(total / REPORT_PAGE_SIZE));
+      if (reportCurrentPage > totalPages) reportCurrentPage = totalPages;
+
+      const startIdx = (reportCurrentPage - 1) * REPORT_PAGE_SIZE;
+      const slice = reportFilteredRows.slice(startIdx, startIdx + REPORT_PAGE_SIZE);
+
+      document.getElementById('reportCountInfo').textContent =
+        `Menampilkan ${slice.length} dari ${total.toLocaleString('id-ID')} data cocok`;
+      document.getElementById('reportPageInfo').textContent = `Hal ${reportCurrentPage}/${totalPages}`;
+      document.getElementById('btnReportPrev').disabled = reportCurrentPage <= 1;
+      document.getElementById('btnReportNext').disabled = reportCurrentPage >= totalPages;
+
+      if (slice.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'py-8 text-center text-slate-400';
+        td.textContent = 'Tidak ada data yang sesuai filter.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      slice.forEach((row) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+
+        const tdNo = document.createElement('td');
+        tdNo.className = 'py-2 px-3 font-mono font-semibold text-slate-700 whitespace-nowrap';
+        tdNo.textContent = row.no || '-';
+
+        const tdNama = document.createElement('td');
+        tdNama.className = 'py-2 px-3';
+        const namaEl = document.createElement('div');
+        namaEl.className = 'font-bold text-slate-900';
+        namaEl.textContent = row.namaSiswa || '-';
+        const sekEl = document.createElement('div');
+        sekEl.className = 'text-[11px] text-slate-500';
+        sekEl.textContent = `${row.namaSekolah || '-'} • NISN: ${row.nisn || '-'}`;
+        tdNama.appendChild(namaEl);
+        tdNama.appendChild(sekEl);
+
+        const tdRuang = document.createElement('td');
+        tdRuang.className = 'py-2 px-3 whitespace-nowrap text-slate-700';
+        tdRuang.textContent = row.ruang || '-';
+
+        const tdStatus = document.createElement('td');
+        tdStatus.className = 'py-2 px-3 whitespace-nowrap';
+        const badge = document.createElement('span');
+        const isVer = row.statusVerifikasi === 'TERVERIFIKASI';
+        badge.className = 'inline-block px-2 py-0.5 rounded font-bold text-[11px] ' +
+          (isVer ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+        badge.textContent = isVer ? 'Terverifikasi' : 'Belum';
+        tdStatus.appendChild(badge);
+
+        const tdVerif = document.createElement('td');
+        tdVerif.className = 'py-2 px-3 whitespace-nowrap font-semibold text-slate-800';
+        tdVerif.textContent = row.verifikator || '-';
+
+        const tdKet = document.createElement('td');
+        tdKet.className = 'py-2 px-3 text-[11px] text-slate-600';
+        if (row.waktuVerifikasi) {
+          const wEl = document.createElement('div');
+          wEl.className = 'font-mono text-slate-700';
+          wEl.textContent = row.waktuVerifikasi;
+          tdKet.appendChild(wEl);
+        }
+        if (row.catatan) {
+          const cEl = document.createElement('div');
+          cEl.className = 'text-slate-500 mt-0.5';
+          cEl.textContent = row.catatan;
+          tdKet.appendChild(cEl);
+        }
+        if (!row.waktuVerifikasi && !row.catatan) {
+          tdKet.textContent = '-';
+        }
+
+        tr.appendChild(tdNo);
+        tr.appendChild(tdNama);
+        tr.appendChild(tdRuang);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdVerif);
+        tr.appendChild(tdKet);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function csvEscape(val) {
+      const s = String(val === undefined || val === null ? '' : val);
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function exportReportCsv() {
+      if (!reportFilteredRows || reportFilteredRows.length === 0) {
+        showAlert('warning', 'Tidak ada data untuk di-export.');
+        return;
+      }
+
+      const headers = [
+        'No', 'No_SK', 'Nama Siswa', 'NISN', 'Asal Sekolah',
+        'Ruang', 'Status Verifikasi', 'Verifikator', 'Waktu Verifikasi', 'Catatan'
+      ];
+      const lines = [headers.map(csvEscape).join(',')];
+
+      reportFilteredRows.forEach((r) => {
+        lines.push([
+          r.no, r.noSk, r.namaSiswa, r.nisn, r.namaSekolah,
+          r.ruang, r.statusVerifikasi === 'TERVERIFIKASI' ? 'TERVERIFIKASI' : 'BELUM TERVERIFIKASI',
+          r.verifikator, r.waktuVerifikasi, r.catatan
+        ].map(csvEscape).join(','));
+      });
+
+      const statusLabel = document.getElementById('reportFilterStatus').value || 'ALL';
+      const today = new Date().toISOString().slice(0, 10);
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Verifikasi_${statusLabel}_${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
   </script>
 </body>
