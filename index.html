@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verifikasi Beasiswa Prasejahtera</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -453,9 +454,12 @@
             class="inline-flex items-center gap-1.5 border border-slate-300 hover:bg-slate-50 disabled:opacity-60 text-slate-700 font-semibold px-3 py-2 rounded-lg text-xs transition">
             Muat Ulang
           </button>
-          <button id="btnExportCsv" type="button" onclick="exportReportCsv()" disabled
+          <button id="btnExportCsv" type="button" onclick="exportReportExcel()" disabled
             class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white font-semibold px-3.5 py-2 rounded-lg text-xs shadow-sm transition">
-            Export Excel (.csv)
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10V6a2 2 0 012-2h6a2 2 0 012 2v4" />
+            </svg>
+            Export Excel (.xlsx)
           </button>
         </div>
       </div>
@@ -1730,6 +1734,103 @@
     function csvEscape(val) {
       const s = String(val === undefined || val === null ? '' : val);
       return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function buildExcelSheetFromRows(rows) {
+      const headers = [
+        'No', 'No_SK', 'Nama Siswa', 'NISN', 'Asal Sekolah',
+        'Ruang', 'Status Verifikasi', 'Verifikator', 'Waktu Verifikasi', 'Catatan'
+      ];
+      const aoa = [headers];
+      rows.forEach((r) => {
+        aoa.push([
+          String(r.no || ''),
+          String(r.noSk || ''),
+          String(r.namaSiswa || ''),
+          String(r.nisn || ''),
+          String(r.namaSekolah || ''),
+          String(r.ruang || ''),
+          r.statusVerifikasi === 'TERVERIFIKASI' ? 'TERVERIFIKASI' : 'BELUM TERVERIFIKASI',
+          String(r.verifikator || ''),
+          String(r.waktuVerifikasi || ''),
+          String(r.catatan || '')
+        ]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [
+        { wch: 7 },  // No
+        { wch: 10 }, // No_SK
+        { wch: 30 }, // Nama Siswa
+        { wch: 14 }, // NISN
+        { wch: 34 }, // Asal Sekolah
+        { wch: 12 }, // Ruang
+        { wch: 20 }, // Status
+        { wch: 20 }, // Verifikator
+        { wch: 20 }, // Waktu
+        { wch: 36 }  // Catatan
+      ];
+      return ws;
+    }
+
+    function exportReportExcel() {
+      if (!reportCache || !Array.isArray(reportCache.rows) || reportCache.rows.length === 0) {
+        showAlert('warning', 'Belum ada data laporan untuk di-export.');
+        return;
+      }
+
+      // Fallback ke CSV jika library SheetJS gagal dimuat
+      if (typeof XLSX === 'undefined') {
+        exportReportCsv();
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      const stats = reportCache.stats || { total: 0, verified: 0, remaining: 0 };
+      const percent = stats.total > 0 ? ((stats.verified / stats.total) * 100).toFixed(1) + '%' : '0%';
+
+      // Sheet 1: Ringkasan & Rekap per Verifikator
+      const summaryAoa = [
+        ['LAPORAN VERIFIKASI BEASISWA PRASEJAHTERA'],
+        ['Waktu Update', reportCache.generatedAt || '-'],
+        [],
+        ['RINGKASAN STATUS', 'JUMLAH'],
+        ['Total Peserta', stats.total],
+        ['Sudah Terverifikasi', stats.verified],
+        ['Belum Terverifikasi', stats.remaining],
+        ['Persentase Terverifikasi', percent],
+        [],
+        ['NO', 'NAMA VERIFIKATOR', 'JUMLAH TERVERIFIKASI']
+      ];
+
+      (reportCache.perVerifikator || []).forEach((v, idx) => {
+        summaryAoa.push([idx + 1, v.nama, v.count]);
+      });
+
+      const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoa);
+      wsSummary['!cols'] = [{ wch: 26 }, { wch: 28 }, { wch: 22 }];
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
+
+      // Jika ada filter aktif, sertakan sheet khusus hasil filter
+      const hasFilter =
+        document.getElementById('reportFilterStatus').value !== 'ALL' ||
+        document.getElementById('reportFilterVerifikator').value !== '' ||
+        document.getElementById('reportFilterRuang').value !== '' ||
+        (document.getElementById('reportFilterSearch').value || '').trim() !== '';
+
+      if (hasFilter) {
+        XLSX.utils.book_append_sheet(wb, buildExcelSheetFromRows(reportFilteredRows), 'Sesuai Filter');
+      }
+
+      // Sheet Sudah Terverifikasi & Belum Terverifikasi
+      const verifiedRows = reportCache.rows.filter((r) => r.statusVerifikasi === 'TERVERIFIKASI');
+      const unverifiedRows = reportCache.rows.filter((r) => r.statusVerifikasi !== 'TERVERIFIKASI');
+
+      XLSX.utils.book_append_sheet(wb, buildExcelSheetFromRows(verifiedRows), 'Sudah Terverifikasi');
+      XLSX.utils.book_append_sheet(wb, buildExcelSheetFromRows(unverifiedRows), 'Belum Terverifikasi');
+
+      const today = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Laporan_Verifikasi_Beasiswa_${today}.xlsx`);
     }
 
     function exportReportCsv() {
